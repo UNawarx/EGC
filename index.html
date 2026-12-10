@@ -161,6 +161,30 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 .dcl.on{padding:0 14px 0 7px}
 .dcl .t{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:640px){.dcl .t{display:none}.dcl,.dcl.on{padding:0;width:44px;border-radius:50%}.dcl.on img{width:36px;height:36px}}
+.jm{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgba(4,3,7,.85)}
+.jm.on{display:flex}
+.jmb{position:relative;width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:var(--bg2);border:1px solid #6B5208;border-radius:2px;padding:24px 20px;box-shadow:0 0 48px #F2B90C30}
+.jmx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:30px;line-height:1;cursor:pointer}
+.jmx:hover{color:var(--gold)}
+.jmp{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-right:44px}
+.jmp img{width:36px;height:36px;border-radius:50%;flex:none}
+.jmp b{color:var(--tx3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jmo{margin-left:auto;background:none;border:0;padding:6px;color:var(--tx2);text-decoration:underline;cursor:pointer;font:inherit;font-size:15px}
+.jmo:hover{color:var(--gold)}
+.jm h3{font-size:24px;margin:0 0 10px}
+.jm p{color:var(--tx2)}
+.jmk{display:inline-block;margin:6px 0 4px;padding:8px 14px;border:1px dashed var(--gold);font:700 22px Oxanium,sans-serif;color:var(--gold);letter-spacing:.06em;user-select:all}
+.jm label{display:block;margin:18px 0 6px;color:var(--tx3);font-weight:500;font-size:16px}
+.jm input,.jm textarea{display:block;width:100%;padding:12px;background:#0E0C12;border:1px solid var(--line);border-radius:2px;color:var(--tx3);font:16px Barlow,system-ui,sans-serif}
+.jm textarea{min-height:92px;resize:vertical}
+.jm input:focus,.jm textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+.jm input[readonly]{color:var(--tx2)}
+.jmn{margin:20px 0;font-size:15px}
+.jmr{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.jm .btn{padding:0 28px;min-height:48px;font-size:17px}
+.jm .btn:disabled{opacity:.6;cursor:default}
+.jm .jmg{background:#2A2630;color:var(--tx3)}
+.jme{color:#FF6B72!important;margin-top:12px}
 </style>
 </head>
 <body>
@@ -4256,26 +4280,45 @@ three/build/three.module.js:
 </script>
 <script>
 (()=>{
-const CID="1580432231413842072",REDIR="https://unawarx.github.io/EGC/",KEY="egc-discord-user",SK="egc-discord-state";
+const CID="1580432231413842072",REDIR="https://unawarx.github.io/EGC/",GID="1505887484041625640";
+const WH="https://discord.com/api/webhooks/1580633848742674432/ZMuQ13SgsBIAz0f5T_COyudHnr18MHaQ9XjZxSOiJE7J2O158TDg7M0htd2sE-SQS6ty";
+const KEY="egc-discord-user",SK="egc-discord-state",SENT="egc-ficha-";
 const btn=document.getElementById("dcl");if(!btn)return;
 const ICON=btn.querySelector("svg").outerHTML;
 const T={
-pt:{login:"Entrar com Discord",out:"Sair da conta do Discord?",as:"Conectado como ",err:"Não foi possível entrar com o Discord. Tente de novo."},
-en:{login:"Log in with Discord",out:"Log out of your Discord account?",as:"Logged in as ",err:"Could not log in with Discord. Please try again."}
+pt:{login:"Entrar com Discord",as:"Conectado como ",err:"Não foi possível entrar com o Discord. Tente de novo.",out:"Sair",close:"Fechar",
+memT:"Você já faz parte da EGC ✅",memP:"Você já está no servidor da EGC, então não precisa preencher a ficha.",
+cfT:"Você realmente deseja se juntar à EGC?",cfP:"Se sim, você vai preencher uma ficha de recrutamento e a nossa staff vai analisar.",yes:"Sim, quero entrar",no:"Não",
+fT:"EGC — Ficha de recrutamento",fS:"Eternal Galactic Coalition • Ingresso oficial",num:"Número da sua ficha",copy:"Copiar",copied:"Copiado!",
+notice:"Ao enviar sua ficha, você concorda em respeitar as regras, a hierarquia e os membros da EGC.",send:"Enviar ficha",sending:"Enviando...",req:"Preencha todos os campos.",fail:"Não foi possível enviar a ficha. Tente de novo.",
+sentT:"Ficha enviada ✅",sentP:"A staff vai analisar. Guarde o número da sua ficha e informe se a staff pedir:",
+alT:"Você já enviou sua ficha",alP:"Aguarde a staff analisar. Número da sua ficha:",
+q:["Qual é o seu nome/apelido?","Qual é o seu usuário do Roblox?","Qual é o seu Discord?","Qual é a sua idade?","Você já participou de outros impérios ou clãs? Quais?","Por que deseja fazer parte da EGC?","Quanto tempo você costuma ficar ativo no Project Viltrumites?","Você estaria disposto a participar de guerras, eventos e campeonatos?","O que você pode oferecer à EGC e por que deveríamos aceitá-lo?"]},
+en:{login:"Log in with Discord",as:"Logged in as ",err:"Could not log in with Discord. Please try again.",out:"Log out",close:"Close",
+memT:"You are already part of the EGC ✅",memP:"You are already in the EGC server, so you don't need to fill out the form.",
+cfT:"Do you really want to join the EGC?",cfP:"If so, you will fill out a recruitment form and our staff will review it.",yes:"Yes, I want to join",no:"No",
+fT:"EGC — Recruitment form",fS:"Eternal Galactic Coalition • Official entry",num:"Your form number",copy:"Copy",copied:"Copied!",
+notice:"By sending your form, you agree to respect the rules, the hierarchy and the members of the EGC.",send:"Send form",sending:"Sending...",req:"Please fill in every field.",fail:"Could not send the form. Please try again.",
+sentT:"Form sent ✅",sentP:"The staff will review it. Keep your form number and share it if the staff asks:",
+alT:"You already sent your form",alP:"Please wait for the staff to review it. Your form number:",
+q:["What is your name/nickname?","What is your Roblox username?","What is your Discord?","How old are you?","Have you been in other empires or clans? Which ones?","Why do you want to be part of the EGC?","How long are you usually active in Project Viltrumites?","Would you be willing to take part in wars, events and championships?","What can you offer the EGC and why should we accept you?"]}
 };
+const F=[{k:"nome",n:"Nome/apelido",m:60},{k:"roblox",n:"Usuário do Roblox",m:40},{k:"discord"},{k:"idade",n:"Idade",m:3,num:1},{k:"clas",n:"Outros impérios/clãs",m:300,ta:1},{k:"porque",n:"Por que quer entrar",m:600,ta:1},{k:"tempo",n:"Tempo ativo no Project Viltrumites",m:100},{k:"guerras",n:"Guerras, eventos e campeonatos",m:200,ta:1},{k:"oferece",n:"O que pode oferecer",m:600,ta:1}];
 const L=()=>document.documentElement.lang==="en"?"en":"pt";
 let user=null;
 try{user=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
-function avatar(u){
-if(u.avatar)return "https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+".png?size=64";
+function avatar(u,s){
+s=s||64;
+if(u.avatar)return "https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+".png?size="+s;
 let i=0;try{i=Number((BigInt(u.id)>>22n)%6n)}catch(e){}
 return "https://cdn.discordapp.com/embed/avatars/"+i+".png";
 }
+const nameOf=u=>u.global_name||u.username;
 function draw(){
 const t=T[L()];
 btn.textContent="";
 if(user){
-const name=user.global_name||user.username;
+const name=nameOf(user);
 const im=document.createElement("img");im.src=avatar(user);im.alt="";
 const sp=document.createElement("span");sp.className="t";sp.textContent=name;
 btn.append(im,sp);btn.classList.add("on");
@@ -4288,15 +4331,147 @@ btn.setAttribute("aria-label",t.login);btn.title=t.login;
 }
 }
 function rand(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("")}
-btn.onclick=()=>{
-if(user){
-if(confirm(T[L()].out)){user=null;try{localStorage.removeItem(KEY)}catch(e){}draw()}
-return;
+function newCode(){
+const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=new Uint8Array(5);crypto.getRandomValues(a);
+return "EGC-"+Array.from(a,b=>c[b%c.length]).join("");
 }
-const st=rand();try{sessionStorage.setItem(SK,st)}catch(e){}
-location.href="https://discord.com/oauth2/authorize?client_id="+CID+"&response_type=token&scope=identify&redirect_uri="+encodeURIComponent(REDIR)+"&state="+st;
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+/* ---------- modal ---------- */
+const root=el("div","jm");root.id="jm";
+const box=el("div","jmb");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
+const xb=el("button","jmx","×");xb.type="button";
+const body=el("div","jmc");
+box.append(xb,body);root.append(box);document.body.append(root);
+let view="",pending="",opener=null;
+function open(){
+opener=document.activeElement;
+root.classList.add("on");document.body.style.overflow="hidden";
+pickView();render();xb.focus();
+}
+function close(){
+root.classList.remove("on");document.body.style.overflow="";
+if(opener&&opener.focus)opener.focus();
+}
+xb.onclick=close;
+root.addEventListener("click",e=>{if(e.target===root)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("on"))close()});
+function sentCode(){try{return localStorage.getItem(SENT+user.id)}catch(e){return null}}
+function pickView(){
+if(user.member)view="member";
+else if(sentCode())view="already";
+else view="confirm";
+}
+function profile(){
+const t=T[L()],p=el("div","jmp");
+const im=el("img");im.src=avatar(user);im.alt="";
+p.append(im,el("b",null,nameOf(user)));
+const o=el("button","jmo",t.out);o.type="button";
+o.onclick=()=>{user=null;try{localStorage.removeItem(KEY)}catch(e){}draw();close()};
+p.append(o);return p;
+}
+function codeBox(code){
+const t=T[L()],w=el("div");
+const k=el("span","jmk",code);w.append(k);
+const c=el("button","jmo",t.copy);c.type="button";c.style.marginLeft="12px";
+c.onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>{c.textContent=t.copied})}catch(e){}};
+w.append(c);return w;
+}
+function render(){
+if(!user)return;
+const t=T[L()];
+body.textContent="";
+body.append(profile());
+if(view==="member"){
+body.append(el("h3",null,t.memT),el("p",null,t.memP));
+}else if(view==="already"){
+body.append(el("h3",null,t.alT),el("p",null,t.alP),codeBox(sentCode()||""));
+}else if(view==="sent"){
+body.append(el("h3",null,t.sentT),el("p",null,t.sentP),codeBox(pending));
+}else if(view==="confirm"){
+body.append(el("h3",null,t.cfT),el("p",null,t.cfP));
+const r=el("div","jmr");
+const y=el("button","btn",t.yes);y.type="button";y.onclick=()=>{view="form";pending=newCode();render()};
+const n=el("button","btn jmg",t.no);n.type="button";n.onclick=close;
+r.append(y,n);body.append(r);
+}else if(view==="form"){
+body.append(el("h3",null,t.fT),el("p",null,t.fS));
+body.append(el("label",null,t.num),codeBox(pending));
+const form=el("form");form.noValidate=true;
+F.forEach((f,i)=>{
+const id="jf-"+f.k;
+const lb=el("label",null,(i+1)+". "+t.q[i]);lb.htmlFor=id;
+let inp;
+if(f.k==="discord"){inp=el("input");inp.readOnly=true;inp.value="@"+user.username+" ("+user.id+")"}
+else{inp=f.ta?el("textarea"):el("input");inp.maxLength=f.m;if(f.num){inp.inputMode="numeric";inp.autocomplete="off"}}
+inp.id=id;inp.name=f.k;
+form.append(lb,inp);
+});
+form.append(el("p","jmn",t.notice));
+const err=el("p","jme");err.setAttribute("role","alert");
+const sb=el("button","btn",t.send);sb.type="submit";
+form.append(sb,err);
+form.onsubmit=ev=>{
+ev.preventDefault();err.textContent="";
+const v={};
+for(const f of F){if(f.k==="discord")continue;v[f.k]=(form.elements[f.k].value||"").trim();if(!v[f.k]){err.textContent=t.req;form.elements[f.k].focus();return}}
+sb.disabled=true;sb.textContent=t.sending;
+send(v).then(()=>{try{localStorage.setItem(SENT+user.id,pending)}catch(e){}view="sent";render()})
+.catch(()=>{sb.disabled=false;sb.textContent=t.send;err.textContent=t.fail});
 };
-new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+body.append(form);
+}
+}
+function send(v){
+const cut=s=>String(s).slice(0,1000);
+const fld=(n,val,inline)=>({name:n,value:cut(val),inline:!!inline});
+const payload={
+username:"Recrutamento EGC",
+allowed_mentions:{parse:[]},
+embeds:[{
+title:"📋 Nova ficha — "+pending,
+color:0xF2B90C,
+thumbnail:{url:avatar(user,256)},
+fields:[
+fld("Discord","<@"+user.id+">\n@"+user.username,true),
+fld("ID do Discord","`"+user.id+"`",true),
+fld("1. Nome/apelido",v.nome),
+fld("2. Usuário do Roblox",v.roblox,true),
+fld("4. Idade",v.idade,true),
+fld("5. Outros impérios/clãs",v.clas),
+fld("6. Por que deseja fazer parte da EGC?",v.porque),
+fld("7. Tempo ativo no Project Viltrumites",v.tempo),
+fld("8. Guerras, eventos e campeonatos",v.guerras),
+fld("9. O que pode oferecer e por que aceitá-lo",v.oferece)
+],
+footer:{text:"Ficha "+pending},
+timestamp:new Date().toISOString()
+}]
+};
+return fetch(WH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+.then(r=>{if(!r.ok)throw 0});
+}
+/* ---------- login ---------- */
+function login(){
+const st=rand();try{sessionStorage.setItem(SK,st)}catch(e){}
+location.href="https://discord.com/oauth2/authorize?client_id="+CID+"&response_type=token&scope="+encodeURIComponent("identify guilds")+"&redirect_uri="+encodeURIComponent(REDIR)+"&state="+st;
+}
+btn.onclick=()=>{
+if(!user||user.member===undefined){login();return}
+open();
+};
+async function inGuild(tok){
+let after="";
+for(let n=0;n<10;n++){
+const r=await fetch("https://discord.com/api/users/@me/guilds?limit=200"+(after?"&after="+after:""),{headers:{Authorization:"Bearer "+tok}});
+if(!r.ok)throw 0;
+const a=await r.json();
+if(a.some(g=>g.id===GID))return true;
+if(a.length<200)return false;
+after=a[a.length-1].id;
+}
+return false;
+}
+new MutationObserver(()=>{draw();if(root.classList.contains("on"))render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 draw();
 const h=new URLSearchParams(location.hash.slice(1));
 if(h.get("access_token")){
@@ -4304,10 +4479,14 @@ const tok=h.get("access_token"),stt=h.get("state");
 let ok=false;try{ok=!!stt&&stt===sessionStorage.getItem(SK);sessionStorage.removeItem(SK)}catch(e){}
 history.replaceState(null,"",location.pathname+location.search);
 if(ok){
-fetch("https://discord.com/api/users/@me",{headers:{Authorization:"Bearer "+tok}})
-.then(r=>{if(!r.ok)throw 0;return r.json()})
-.then(u=>{user={id:u.id,username:u.username,global_name:u.global_name||null,avatar:u.avatar||null};try{localStorage.setItem(KEY,JSON.stringify(user))}catch(e){}draw()})
-.catch(()=>alert(T[L()].err));
+Promise.all([
+fetch("https://discord.com/api/users/@me",{headers:{Authorization:"Bearer "+tok}}).then(r=>{if(!r.ok)throw 0;return r.json()}),
+inGuild(tok)
+]).then(([u,m])=>{
+user={id:u.id,username:u.username,global_name:u.global_name||null,avatar:u.avatar||null,member:m};
+try{localStorage.setItem(KEY,JSON.stringify(user))}catch(e){}
+draw();open();
+}).catch(()=>alert(T[L()].err));
 }else alert(T[L()].err);
 }
 })();
