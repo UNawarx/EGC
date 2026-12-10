@@ -371,6 +371,21 @@ function bracket(m,d,en){const t=m.w==="t",dr=m.w==="d";
 return `<div class="mx"><div class="bm"><div class="tms"><div class="tm${t?" w":""}"><span>EGC</span><b>${m.s[0]}</b></div><div class="tm"><span>${m.o}</span><b>${m.s[1]}</b></div></div><svg class="cn" viewBox="0 0 36 112" aria-hidden="true"><path class="ln ${dr?"ld":"lo"}" pathLength="1" d="M0 88H18V56"/><path class="ln ${dr?"ld":"lw"}" pathLength="1" d="M0 24H18V56H36"/></svg><div class="wn${t?" win":""}">${t?"EGC":d.draw}</div></div>${m.n?`<p class="bn">${m.n[en?1:0]}</p>`:""}</div>`}
 let LG="pt";
 try{const v=localStorage.getItem("egc-lang");if(v==="en"||v==="pt")LG=v}catch(e){}
+window.__addGW=function(){
+const tb=document.querySelector("#war");if(!tb)return;
+tb.querySelectorAll("tr.dbw").forEach(r=>r.remove());
+const en=LG==="en",d=S[LG];
+(window.__gw||[]).forEach(g=>{
+const tr=document.createElement("tr");tr.className="dbw";
+const t1=document.createElement("td");t1.textContent=g.adversario||"";
+const t2=document.createElement("td");const sp=document.createElement("span");sp.className="bd";
+sp.textContent=(g.status||d.atwar)+(g.placar?" — "+g.placar:"");t2.append(sp);
+const t3=document.createElement("td");let dt="";
+if(g.data_declaracao){const m=String(g.data_declaracao).slice(0,10).split("-");if(m.length===3)dt=en?m[1]+"/"+m[2]+"/"+m[0]:m[2]+"/"+m[1]+"/"+m[0];}
+t3.textContent=dt;
+tr.append(t1,t2,t3);tb.append(tr);
+});
+};
 function render(){
 const en=LG==="en",d=S[LG];
 put("#steps",en?STEPS_EN:STEPS,(s,i)=>`<div class="card"><p class="num">${i+1}</p><h3>${s[0]}</h3><p>${s[1]}</p></div>`);
@@ -383,6 +398,7 @@ $("#mtop").innerHTML=mt("WOLFZZ",d.emp)+mt("Staff Patrick","","P");
 put("#mall",M,n=>mt(n));
 put("#bk",MT,m=>bracket(m,d,en));
 put("#war",["VD","FC","UI","NOVA","RVX","LVX","NY","TRX"],c=>`<tr><td>${c}</td><td><span class="bd">${d.atwar}</span></td><td>${d.wdate}</td></tr>`);
+window.__addGW();
 }
 
 let p=0,rot=0,sel=0;
@@ -4659,6 +4675,11 @@ admbtn.onclick=()=>{if(!isAdmin)return;adm.classList.add("on");aRender()};
 
 /* ---------- listas públicas (qualquer visitante vê) ---------- */
 async function loadPublic(){
+try{
+const gr=await sb.from("guerras").select("*").order("id",{ascending:true});
+window.__gw=gr.data||[];
+if(window.__addGW)window.__addGW();
+}catch(e){}
 for(const k of ["premios","treinos"]){
 const box=document.getElementById("pub-"+k);if(!box)continue;
 const {data}=await sb.from(k).select("*").order("id",{ascending:false});
