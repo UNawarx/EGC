@@ -4280,7 +4280,7 @@ three/build/three.module.js:
 </script>
 <script>
 (()=>{
-const CID="1580432231413842072",REDIR="https://unawarx.github.io/EGC/",GID="1505887484041625640";
+const CID="1580432231413842072",REDIR="https://unawarx.github.io/EGC/",GID="1505887484041625640",INV="https://discord.gg/2FCRpDzbN";
 const WH="https://discord.com/api/webhooks/1580633848742674432/ZMuQ13SgsBIAz0f5T_COyudHnr18MHaQ9XjZxSOiJE7J2O158TDg7M0htd2sE-SQS6ty";
 const KEY="egc-discord-user",SK="egc-discord-state",SENT="egc-ficha-";
 const btn=document.getElementById("dcl");if(!btn)return;
@@ -4292,7 +4292,7 @@ cfT:"Você realmente deseja se juntar à EGC?",cfP:"Se sim, você vai preencher 
 fT:"EGC — Ficha de recrutamento",fS:"Eternal Galactic Coalition • Ingresso oficial",num:"Número da sua ficha",copy:"Copiar",copied:"Copiado!",
 notice:"Ao enviar sua ficha, você concorda em respeitar as regras, a hierarquia e os membros da EGC.",send:"Enviar ficha",sending:"Enviando...",req:"Preencha todos os campos.",fail:"Não foi possível enviar a ficha. Tente de novo.",
 sentT:"Ficha enviada ✅",sentP:"A staff vai analisar. Guarde o número da sua ficha e informe se a staff pedir:",
-alT:"Você já enviou sua ficha",alP:"Aguarde a staff analisar. Número da sua ficha:",
+invB:"Entrar no servidor do Discord",redir:"Em instantes você será levado ao convite do Discord…",alT:"Você já enviou sua ficha",alP:"Aguarde a staff analisar. Número da sua ficha:",
 q:["Qual é o seu nome/apelido?","Qual é o seu usuário do Roblox?","Qual é o seu Discord?","Qual é a sua idade?","Você já participou de outros impérios ou clãs? Quais?","Por que deseja fazer parte da EGC?","Quanto tempo você costuma ficar ativo no Project Viltrumites?","Você estaria disposto a participar de guerras, eventos e campeonatos?","O que você pode oferecer à EGC e por que deveríamos aceitá-lo?"]},
 en:{login:"Log in with Discord",as:"Logged in as ",err:"Could not log in with Discord. Please try again.",out:"Log out",close:"Close",
 memT:"You are already part of the EGC ✅",memP:"You are already in the EGC server, so you don't need to fill out the form.",
@@ -4300,7 +4300,7 @@ cfT:"Do you really want to join the EGC?",cfP:"If so, you will fill out a recrui
 fT:"EGC — Recruitment form",fS:"Eternal Galactic Coalition • Official entry",num:"Your form number",copy:"Copy",copied:"Copied!",
 notice:"By sending your form, you agree to respect the rules, the hierarchy and the members of the EGC.",send:"Send form",sending:"Sending...",req:"Please fill in every field.",fail:"Could not send the form. Please try again.",
 sentT:"Form sent ✅",sentP:"The staff will review it. Keep your form number and share it if the staff asks:",
-alT:"You already sent your form",alP:"Please wait for the staff to review it. Your form number:",
+invB:"Join the Discord server",redir:"You will be taken to the Discord invite in a moment…",alT:"You already sent your form",alP:"Please wait for the staff to review it. Your form number:",
 q:["What is your name/nickname?","What is your Roblox username?","What is your Discord?","How old are you?","Have you been in other empires or clans? Which ones?","Why do you want to be part of the EGC?","How long are you usually active in Project Viltrumites?","Would you be willing to take part in wars, events and championships?","What can you offer the EGC and why should we accept you?"]}
 };
 const F=[{k:"nome",n:"Nome/apelido",m:60},{k:"roblox",n:"Usuário do Roblox",m:40},{k:"discord"},{k:"idade",n:"Idade",m:3,num:1},{k:"clas",n:"Outros impérios/clãs",m:300,ta:1},{k:"porque",n:"Por que quer entrar",m:600,ta:1},{k:"tempo",n:"Tempo ativo no Project Viltrumites",m:100},{k:"guerras",n:"Guerras, eventos e campeonatos",m:200,ta:1},{k:"oferece",n:"O que pode oferecer",m:600,ta:1}];
@@ -4342,14 +4342,14 @@ const box=el("div","jmb");box.setAttribute("role","dialog");box.setAttribute("ar
 const xb=el("button","jmx","×");xb.type="button";
 const body=el("div","jmc");
 box.append(xb,body);root.append(box);document.body.append(root);
-let view="",pending="",opener=null;
+let view="",pending="",opener=null,tm=0;
 function open(){
 opener=document.activeElement;
 root.classList.add("on");document.body.style.overflow="hidden";
 pickView();render();xb.focus();
 }
 function close(){
-root.classList.remove("on");document.body.style.overflow="";
+clearTimeout(tm);root.classList.remove("on");document.body.style.overflow="";
 if(opener&&opener.focus)opener.focus();
 }
 xb.onclick=close;
@@ -4376,7 +4376,13 @@ const c=el("button","jmo",t.copy);c.type="button";c.style.marginLeft="12px";
 c.onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>{c.textContent=t.copied})}catch(e){}};
 w.append(c);return w;
 }
+function inviteRow(t){
+const r=el("div","jmr");
+const a=el("a","btn",t.invB);a.href=INV;a.rel="noopener noreferrer";
+r.append(a);return r;
+}
 function render(){
+clearTimeout(tm);
 if(!user)return;
 const t=T[L()];
 body.textContent="";
@@ -4385,8 +4391,11 @@ if(view==="member"){
 body.append(el("h3",null,t.memT),el("p",null,t.memP));
 }else if(view==="already"){
 body.append(el("h3",null,t.alT),el("p",null,t.alP),codeBox(sentCode()||""));
+body.append(inviteRow(t));
 }else if(view==="sent"){
 body.append(el("h3",null,t.sentT),el("p",null,t.sentP),codeBox(pending));
+body.append(inviteRow(t),el("p","jmn",t.redir));
+tm=setTimeout(()=>{if(view==="sent"&&root.classList.contains("on"))location.href=INV},4000);
 }else if(view==="confirm"){
 body.append(el("h3",null,t.cfT),el("p",null,t.cfP));
 const r=el("div","jmr");
