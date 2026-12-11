@@ -335,16 +335,18 @@ function composer(box){
 }
 
 /* ---------- Buraco negro ---------- */
-function glow(x,y,r,lw,a,blur){ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);ctx.lineWidth=lw;ctx.strokeStyle=`rgba(255,214,70,${a})`;ctx.shadowColor='#F2B90C';ctx.shadowBlur=blur;ctx.stroke();ctx.shadowBlur=0}
+function glow(x,y,r,lw,a,blur){ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);
+  if(small){ctx.lineWidth=lw+blur*.7;ctx.strokeStyle=`rgba(242,185,12,${a*.2})`;ctx.stroke();ctx.lineWidth=lw;ctx.strokeStyle=`rgba(255,214,70,${a})`;ctx.stroke();return}
+  ctx.lineWidth=lw;ctx.strokeStyle=`rgba(255,214,70,${a})`;ctx.shadowColor='#F2B90C';ctx.shadowBlur=blur;ctx.stroke();ctx.shadowBlur=0}
 function fx(p,t,back){
   const D=Math.hypot(W,H),mv=ease(seg(p,.18,.62)),cx=lerp(origin.x,W/2,mv),cy=lerp(origin.y,H/2,mv);
   let Rr;if(p<.18)Rr=2+ease(seg(p,0,.18))*30;else if(p<.7)Rr=32+ease(seg(p,.18,.7))*(small?28:36);else Rr=(small?60:68)+Math.pow(seg(p,.7,.9),2)*D*.8;
   const fade=1-seg(p,.7,.88);
   const part=front=>{for(const s of BH){const ang=s.a+t*2.4/Math.pow(s.d,1.5),sn=Math.sin(ang);if((sn>=0)!==front)continue;
     const x=cx+Math.cos(ang)*s.d*Rr,y=cy+sn*s.d*Rr*.26,k=1-(s.d-1.15)/3.3,sz=s.w*(.8+Math.min(Rr,110)/55),al=fade*(.3+.7*k);
-    ctx.fillStyle=k>.65?`rgba(255,240,180,${al})`:s.c>.5?`rgba(242,185,12,${al})`:`rgba(190,120,10,${al})`;ctx.fillRect(x-sz/2,y-sz/2,sz,sz)}};
+    ctx.globalAlpha=al;ctx.fillStyle=k>.65?'#FFF0B4':s.c>.5?'#F2B90C':'#BE780A';ctx.fillRect(x-sz/2,y-sz/2,sz,sz)}ctx.globalAlpha=1};
   const gr=ctx.createRadialGradient(cx,cy,Rr*.9,cx,cy,Rr*2.4);gr.addColorStop(0,`rgba(242,185,12,${.45*fade})`);gr.addColorStop(1,'rgba(242,185,12,0)');
-  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);part(false);
+  if(fade>.01){const g2=Rr*2.4;ctx.fillStyle=gr;ctx.fillRect(cx-g2,cy-g2,g2*2,g2*2)}part(false);
   ctx.beginPath();ctx.arc(cx,cy,Rr,0,TAU);ctx.fillStyle='#000';ctx.fill();glow(cx,cy,Rr,Math.max(1.5,Rr*.035),fade*.95,18);part(true);
   const w=seg(p,.78,1);if(w>0&&w<1)glow(W/2,H/2,ease(w)*D*.7,6*(1-w)+1,Math.sin(w*Math.PI),30);
   const e=ease(seg(p,.12,.7));
@@ -361,14 +363,15 @@ function apply(o){
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let dir=false;
 function render(){ctx.clearRect(0,0,W,H);let o;if(reduce())o={hO:1-p,cO:p};else if(p<=0)o={hO:1,cO:0};else if(p>=1)o={hO:0,cO:1};else o=fx(dir?1-p:p,performance.now()/1000,dir);apply(o)}
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);render()}
+function resize(){const dpr=Math.min(devicePixelRatio||1,small?1.25:2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);render()}
 function play(to){
   if(busy||p===to)return;busy=true;dir=to===0;
+  if(to===1)g.__egcPause=true;
   if(to===1)prevOverflow=document.documentElement.style.overflow,document.documentElement.style.overflow='hidden';
   const from=p,dur=reduce()?300:(small?2600:3800)*(to===0?.85:1),st=performance.now();
   (function step(now){const k=clamp((now-st)/dur);p=lerp(from,to,k);render();
     if(k<1)requestAnimationFrame(step);else{p=to;busy=false;render();
-      if(to===1){R.querySelector('#view').scrollTop=0;renderFeed(true)}else{document.documentElement.style.overflow=prevOverflow;closeSheet();closePub();origin.x=0;if(siteEl){siteEl.style.clipPath='';siteEl.style.willChange='';siteEl.style.transformOrigin='';siteOff={x:0,y:0}}}}})(st);
+      if(to===1){R.querySelector('#view').scrollTop=0;renderFeed(true)}else{document.documentElement.style.overflow=prevOverflow;g.__egcPause=false;g.dispatchEvent(new Event('egc-resume'));closeSheet();closePub();origin.x=0;if(siteEl){siteEl.style.clipPath='';siteEl.style.willChange='';siteEl.style.transformOrigin='';siteOff={x:0,y:0}}}}})(st);
 }
 async function openCom(btn){
   if(busy||p===1)return;
@@ -384,7 +387,7 @@ function init(o){
   cfg=Object.assign({site:null,openButton:null,user:()=>null,onPublish:null,maxClip:90,api:null,loginMessage:'Entre com sua conta para participar'},o||{});
   api=cfg.api||localApi();small=innerWidth<700;
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
-  BH=Array.from({length:small?230:460},()=>({a:rnd()*TAU,d:1.15+Math.pow(rnd(),1.5)*3.3,w:.5+rnd()*1.5,c:rnd()}));
+  BH=Array.from({length:small?170:460},()=>({a:rnd()*TAU,d:1.15+Math.pow(rnd(),1.5)*3.3,w:.5+rnd()*1.5,c:rnd()}));
   host=document.createElement('div');host.id='egc-com';host.style.cssText='position:fixed;inset:0;z-index:2147482000;visibility:hidden;opacity:0';
   R=host.attachShadow({mode:'open'});
   R.innerHTML=`<style>${CSS}</style><div class="egc full"><div class="view" id="view">
