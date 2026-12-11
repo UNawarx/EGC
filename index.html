@@ -289,6 +289,10 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 <p class="lead">Próximos treinos do clã.</p>
 <div class="pub-list" id="pub-treinos"></div></section>
 
+<section class="sec" id="top10"><h2>Top 10 semanal</h2>
+<p class="lead" id="top10-sem">Os melhores da semana no clã.</p>
+<div class="tw"><table class="wt"><thead><tr><th>#</th><th>Jogador</th><th>Pontos</th></tr></thead><tbody id="pub-top10"></tbody></table></div></section>
+
 <section class="sec" id="aliancas"><h2 data-t="s_ally">Alianças de clã</h2>
 <p class="lead" data-t="l_ally">Clãs que caminham ao lado da EGC. No momento, temos uma aliança.</p>
 <div class="al">
@@ -4607,7 +4611,8 @@ adm.addEventListener("click",e=>{if(e.target===adm)adm.classList.remove("on")});
 const TABS={
 premios:{nome:"Prêmios",campos:[["titulo","Título","input"],["cota","Cota","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.cota?"Cota: "+r.cota:"")+(r.descricao?" — "+r.descricao:"")]},
 guerras:{nome:"Guerras",campos:[["adversario","Clã adversário","input"],["status","Situação","input"],["placar","Placar","input"],["data_declaracao","Data da declaração","date"],["observacao","Observação","textarea"]],mostra:r=>[r.adversario,(r.status||"")+(r.placar?" — "+r.placar:"")]},
-treinos:{nome:"Treinos",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")]}
+treinos:{nome:"Treinos",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")]},
+top10:{nome:"Top 10 semanal",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data de segunda-feira; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")]}
 };
 let aTab="premios";
 async function checkAdmin(){
@@ -4634,6 +4639,7 @@ cfg.campos.forEach(c=>{
 const lb=document.createElement("label");lb.textContent=c[1];
 const el=document.createElement(c[2]==="textarea"?"textarea":(c[2]==="select"?"select":"input"));
 if(c[2]!=="textarea"&&c[2]!=="input")el.type=c[2];
+if(c[2]==="number"){el.min=1;el.max=10;el.required=true}
 el.name=c[0];form.append(lb,el);
 });
 const sv=document.createElement("button");sv.className="save";sv.type="submit";sv.textContent="Salvar";form.append(sv);
@@ -4645,7 +4651,8 @@ cfg.campos.forEach(c=>{
 let v=(form.elements[c[0]].value||"").trim();
 if(v==="")v=null;
 if(c[2]==="datetime-local"&&v)v=new Date(v).toISOString();
-row[c[0]]=v;
+if(c[2]==="number"&&v!==null)v=Number(v);
+if(v!==null)row[c[0]]=v;
 });
 const {error}=await sb.from(aTab).insert(row);
 if(error){sv.disabled=false;aRender("Não foi possível salvar: "+error.message,true);return}
@@ -4653,7 +4660,9 @@ loadPublic();aRender("Salvo!");
 };
 abody.append(form);
 const h4b=document.createElement("h4");h4b.textContent="Já cadastrados";abody.append(h4b);
-const {data,error}=await sb.from(aTab).select("*").order("id",{ascending:false});
+let q=sb.from(aTab).select("*");
+q=aTab==="top10"?q.order("semana",{ascending:false}).order("posicao",{ascending:true}):q.order("id",{ascending:false});
+const {data,error}=await q;
 if(error||!data||!data.length){
 const p=document.createElement("p");p.className="msg";p.textContent=error?"Erro ao carregar.":"Nada cadastrado ainda.";abody.append(p);return;
 }
@@ -4695,6 +4704,21 @@ const sm=document.createElement("small");sm.textContent=b;
 it.append(bb,sm);box.append(it);
 });
 }
+try{
+const tb=document.getElementById("pub-top10");
+if(tb){
+const {data}=await sb.from("top10").select("*").order("semana",{ascending:false}).order("posicao",{ascending:true}).limit(50);
+tb.textContent="";
+const rows=(data||[]).filter(r=>r.semana===data[0].semana).slice(0,10);
+const lead=document.getElementById("top10-sem");
+if(!rows.length){
+const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.style.color="var(--tx2)";td.textContent="O top 10 da semana ainda não foi divulgado.";tr.append(td);tb.append(tr);
+}else{
+if(lead)lead.textContent="Semana de "+new Date(rows[0].semana+"T12:00:00").toLocaleDateString("pt-BR")+".";
+rows.forEach(r=>{const tr=document.createElement("tr");[r.posicao,r.jogador,r.pontos||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});tb.append(tr)});
+}
+}
+}catch(e){}
 }
 loadPublic();
 })();
