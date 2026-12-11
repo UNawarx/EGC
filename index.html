@@ -215,6 +215,7 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 .pub-list .it{padding:12px 14px;margin:8px 0;border:1px solid var(--line);background:var(--bg2)}
 .pub-list .it b{color:var(--gold)}
 .pub-list .it small{display:block;color:var(--tx2)}
+.cd{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}.cd div{min-width:78px;padding:10px 12px;text-align:center;border:1px solid var(--line);background:var(--bg2)}.cd b{display:block;font:700 28px/1 Oxanium,sans-serif;color:var(--gold)}.cd span{font-size:13px;color:var(--tx2)}.cdn{color:var(--tx2);font-size:15px;margin:0 0 20px}
 </style>
 </head>
 <body>
@@ -291,6 +292,8 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 
 <section class="sec" id="top10"><h2>Top 10 semanal</h2>
 <p class="lead" id="top10-sem">Os melhores da semana no clã.</p>
+<div class="cd" id="top10-cd"><div><b>00</b><span>dias</span></div><div><b>00</b><span>horas</span></div><div><b>00</b><span>min</span></div><div><b>00</b><span>seg</span></div></div>
+<p class="cdn">O ranking reinicia todo sábado às 23:59:59 (horário de Brasília).</p>
 <div class="tw"><table class="wt"><thead><tr><th>#</th><th>Jogador</th><th>Pontos</th></tr></thead><tbody id="pub-top10"></tbody></table></div></section>
 
 <section class="sec" id="aliancas"><h2 data-t="s_ally">Alianças de clã</h2>
@@ -4612,7 +4615,7 @@ const TABS={
 premios:{nome:"Prêmios",campos:[["titulo","Título","input"],["cota","Cota","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.cota?"Cota: "+r.cota:"")+(r.descricao?" — "+r.descricao:"")]},
 guerras:{nome:"Guerras",campos:[["adversario","Clã adversário","input"],["status","Situação","input"],["placar","Placar","input"],["data_declaracao","Data da declaração","date"],["observacao","Observação","textarea"]],mostra:r=>[r.adversario,(r.status||"")+(r.placar?" — "+r.placar:"")]},
 treinos:{nome:"Treinos",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")]},
-top10:{nome:"Top 10 semanal",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data de segunda-feira; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")]}
+top10:{nome:"Top 10 semanal",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data do domingo; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")]}
 };
 let aTab="premios";
 async function checkAdmin(){
@@ -4720,6 +4723,18 @@ rows.forEach(r=>{const tr=document.createElement("tr");[r.posicao,r.jogador,r.po
 }
 }catch(e){}
 }
+(function(){
+const bs=document.querySelectorAll("#top10-cd b");if(bs.length!==4)return;
+const p2=n=>String(n).padStart(2,"0");
+function tick(){
+const b=new Date(Date.now()-3*3600e3);
+let t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+(6-b.getUTCDay()+7)%7,23,59,59);
+let r=t-b.getTime();if(r<0)r+=7*864e5;
+r=Math.floor(r/1000);
+bs[0].textContent=p2(Math.floor(r/86400));bs[1].textContent=p2(Math.floor(r%86400/3600));bs[2].textContent=p2(Math.floor(r%3600/60));bs[3].textContent=p2(r%60);
+}
+tick();setInterval(tick,1000);
+})();
 loadPublic();
 })();
 </script>
