@@ -191,26 +191,54 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 .adm-btn{flex:none;display:none;align-items:center;justify-content:center;height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:22px;background:rgba(242,185,12,.12);color:var(--gold);font:600 14px Oxanium,sans-serif;cursor:pointer;margin-right:8px}
 .adm-btn.on{display:inline-flex}
 .adm-btn:hover{background:rgba(242,185,12,.25)}
-#adm{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,3,7,.88)}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes admspin{to{--ang:360deg}}
+@keyframes admglow{0%,100%{filter:drop-shadow(0 0 3px rgba(242,185,12,.4))}50%{filter:drop-shadow(0 0 11px rgba(255,214,70,.95))}}
+#adm{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(4,3,7,.88)}
 #adm.on{display:flex}
-#adm .box{position:relative;width:100%;max-width:640px;max-height:100%;overflow-y:auto;background:var(--bg2);border:1px solid #6B5208;padding:24px 20px;box-shadow:0 0 48px #F2B90C30}
-#adm h3{font-size:24px;margin:0 0 6px;color:var(--tx3)}
-#adm h4{font-size:17px;margin:22px 0 8px;color:var(--gold)}
-#adm .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:30px;cursor:pointer}
-#adm .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-#adm .tabs button{padding:8px 16px;border:1px solid var(--line);background:#0E0C12;color:var(--tx2);font:600 15px Oxanium,sans-serif;cursor:pointer}
-#adm .tabs button.on{border-color:var(--gold);color:var(--gold)}
+#adm .box{position:relative;display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;background:radial-gradient(120% 55% at 50% -8%,rgba(242,185,12,.18),rgba(242,185,12,0) 60%),#08070B;color:var(--tx)}
+@media(min-width:700px){#adm .box{width:440px;height:min(880px,calc(100% - 32px));border-radius:32px;border:1px solid #6B5208;box-shadow:0 0 60px rgba(242,185,12,.2)}}
+#adm .arg{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:3px;border-radius:50%;background:conic-gradient(from var(--ang),#2a2000 0deg,#B07D00 110deg,#F2B90C 160deg,#FFF6C2 185deg,#F2B90C 210deg,#B07D00 260deg,#2a2000 360deg);animation:admspin 1.8s linear infinite,admglow 1.8s ease-in-out infinite}
+#adm .arg>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1A1507;color:var(--gold);font:700 14px Oxanium,sans-serif;overflow:hidden;white-space:nowrap}
+#adm .arg.big{width:44px;height:44px}
+@media(prefers-reduced-motion:reduce){#adm .arg{animation:none}}
+#adm .hd{display:flex;align-items:center;gap:12px;padding:calc(22px + env(safe-area-inset-top,0px)) 20px 14px}
+#adm .hd>div{flex:1;min-width:0}
+#adm h3{margin:0;font:700 20px/1.2 Oxanium,sans-serif;color:var(--tx3)}
+#adm .hd small{display:block;font-size:13px;color:var(--tx2)}
+#adm .x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--tx);display:grid;place-items:center;padding:0;cursor:pointer}
+#adm .mn{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 180px;display:flex;flex-direction:column;gap:12px}
+#adm h2::after{display:none}
+#adm h2{margin:0;font:700 30px/1.2 Oxanium,sans-serif;color:var(--tx3);display:flex;align-items:center;gap:10px}
+#adm .ct{background:rgba(242,185,12,.16);color:var(--gold);border-radius:999px;padding:2px 12px;font:700 14px Oxanium,sans-serif}
+#adm .sub{margin:-4px 0 4px;color:var(--tx2);font-size:14px}
+#adm .it{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(160deg,#18151F,#100E15);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#adm .it .tx{flex:1;min-width:0}
+#adm .it b{display:block;font:700 18px/1.25 Oxanium,sans-serif;color:var(--tx3);overflow-wrap:anywhere}
+#adm .it small{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;font-size:13px;color:var(--tx2)}
+#adm .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,107,107,.14);color:#FF9A9A;padding:2px 10px;border-radius:999px;font-weight:600}
+#adm .pill i{width:6px;height:6px;border-radius:50%;background:#FF6B6B}
+#adm .del{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,107,107,.12);color:#FF9A9A;display:grid;place-items:center;padding:0;cursor:pointer}
+#adm .fab{position:absolute;right:20px;bottom:calc(102px + env(safe-area-inset-bottom,0px));z-index:2;width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFD95A,#F2B90C);color:#0B0A0F;box-shadow:0 8px 22px rgba(242,185,12,.35);display:grid;place-items:center;padding:0;cursor:pointer}
+#adm .bar{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2;height:68px;padding:8px;border-radius:34px;background:rgba(22,19,28,.92);border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;gap:4px}
+#adm .bar button{flex:1;min-width:0;height:50px;border:0;border-radius:26px;background:none;color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 11px Barlow,sans-serif;padding:0;cursor:pointer}
+#adm .bar button.on{background:linear-gradient(135deg,#FFD95A,#F2B90C);color:#0B0A0F}
+#adm .sh{position:absolute;inset:0;z-index:5;display:none;align-items:flex-end;background:rgba(4,3,7,.72)}
+#adm .sh.on{display:flex}
+#adm .sh form{width:100%;max-height:92%;overflow-y:auto;background:#121016;border-top:1px solid #6B5208;border-radius:28px 28px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+#adm h4{margin:0 0 6px;font:700 20px Oxanium,sans-serif;color:var(--gold)}
 #adm label{display:block;margin:12px 0 4px;color:var(--tx3);font-size:15px}
-#adm input,#adm textarea,#adm select{display:block;width:100%;padding:10px;background:#0E0C12;border:1px solid var(--line);color:var(--tx3);font:16px Barlow,system-ui,sans-serif}
-#adm textarea{min-height:70px;resize:vertical}
+#adm input,#adm textarea,#adm select{display:block;width:100%;padding:12px 14px;background:#0E0C12;border:1px solid var(--line);border-radius:14px;color:var(--tx3);font:16px Barlow,system-ui,sans-serif}
+#adm textarea{min-height:76px;resize:vertical}
 #adm input:focus,#adm textarea:focus,#adm select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-#adm .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
-#adm .row small{display:block;color:var(--tx2)}
-#adm .del{background:none;border:1px solid #FF6B72;color:#FF6B72;padding:6px 10px;cursor:pointer;font:inherit;font-size:14px}
-#adm .save{margin-top:16px;padding:12px 28px;border:0;background:var(--acc);color:var(--on);font:700 17px Oxanium,sans-serif;cursor:pointer}
+#adm .btns{display:flex;gap:10px;margin-top:18px}
+#adm .save{flex:1;padding:13px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#FFD95A,#F2B90C);color:#0B0A0F;font:700 17px Oxanium,sans-serif;cursor:pointer}
 #adm .save:disabled{opacity:.6}
-#adm .msg{margin-top:10px;color:var(--tx2)}
-#adm .msg.err{color:#FF6B72}
+#adm .cancel{padding:13px 20px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--tx2);font:600 16px Oxanium,sans-serif;cursor:pointer}
+#adm .msg{margin:0;padding:10px 14px;border-radius:14px;background:rgba(242,185,12,.12);color:var(--gold);font-size:15px}
+#adm .msg.err{background:rgba(255,107,107,.12);color:#FF9A9A}
+#adm .msg.pl{background:none;padding:6px 0;color:var(--tx2)}
+#adm .com{display:block}
 .pub-list{margin-top:18px}
 .pub-list .it{padding:12px 14px;margin:8px 0;border:1px solid var(--line);background:var(--bg2)}
 .pub-list .it b{color:var(--gold)}
@@ -4608,20 +4636,35 @@ isAdmin=false;admbtn.classList.remove("on");
 });
 
 /* ---------- painel de administração (Supabase) ---------- */
-const adm=document.createElement("div");adm.id="adm";
-const abox=document.createElement("div");abox.className="box";
-const ax=document.createElement("button");ax.className="x";ax.type="button";ax.textContent="\u00d7";
-const abody=document.createElement("div");
-abox.append(ax,abody);adm.append(abox);document.body.append(adm);
-ax.onclick=()=>adm.classList.remove("on");
-adm.addEventListener("click",e=>{if(e.target===adm)adm.classList.remove("on")});
+const adm=document.createElement("div");adm.id="adm";adm.setAttribute("role","dialog");adm.setAttribute("aria-modal","true");adm.setAttribute("aria-label","Painel da administração");
+const admSvg=(p,s)=>'<svg aria-hidden="true" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const admIni=s=>String(s||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+const admDt=d=>d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR"):"";
 const TABS={
-premios:{nome:"Prêmios",campos:[["titulo","Título","input"],["cota","Cota","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.cota?"Cota: "+r.cota:"")+(r.descricao?" — "+r.descricao:"")]},
-guerras:{nome:"Guerras",campos:[["adversario","Clã adversário","input"],["status","Situação","input"],["placar","Placar","input"],["data_declaracao","Data da declaração","date"],["observacao","Observação","textarea"]],mostra:r=>[r.adversario,(r.status||"")+(r.placar?" — "+r.placar:"")]},
-treinos:{nome:"Treinos",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")]},
-top10:{nome:"Top 10 semanal",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data do domingo; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")]}
+premios:{nome:"Prêmios",rot:"Prêmios",ico:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>',desc:"Prêmios e cotas definidos pela administração",add:"Adicionar prêmio",campos:[["titulo","Título","input"],["cota","Cota","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.cota?"Cota: "+r.cota:"")+(r.descricao?" — "+r.descricao:"")],av:r=>admIni(r.titulo)},
+guerras:{nome:"Guerras",rot:"Guerras",ico:'<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>',desc:"Clãs em guerra com a EGC",add:"Adicionar guerra",campos:[["adversario","Clã adversário","input"],["status","Situação","input"],["placar","Placar","input"],["data_declaracao","Data da declaração","date"],["observacao","Observação","textarea"]],mostra:r=>[r.adversario,(r.status||"")+(r.placar?" — "+r.placar:"")],av:r=>String(r.adversario||"?").trim().slice(0,4).toUpperCase(),pill:r=>r.status||"Em guerra",extra:r=>[r.placar,admDt(r.data_declaracao)].filter(Boolean).join(" · ")},
+treinos:{nome:"Treinos",rot:"Treinos",ico:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',desc:"Treinos marcados para os membros",add:"Adicionar treino",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")],av:r=>admIni(r.titulo)},
+top10:{nome:"Top 10 semanal",rot:"Top 10",ico:'<path d="M5 20V12M12 20V5M19 20v-9"/>',desc:"Os melhores da semana no clã",add:"Adicionar ao top 10",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data do domingo; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")],av:r=>"#"+r.posicao,tit:r=>r.jogador}
 };
-let aTab="premios";
+const ADMCOM={nome:"Comunidade",rot:"Comunidade",ico:'<path d="M20 12a7 7 0 0 1-10.3 6.2L4 19.5l1.4-4.3A7 7 0 1 1 20 12z"/>',desc:"Publicações e comentários da comunidade"};
+const ADMALL=Object.assign({},TABS,{comunidade:ADMCOM});
+let aTab="premios",admTok=0;
+const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+const abox=mk("div","box");
+const ahd=mk("div","hd"),ahRing=mk("span","arg"),ahIn=mk("span");ahRing.append(ahIn);
+const ahT=mk("div"),ah3=mk("h3"),ahS=mk("small");ah3.textContent="Painel da administração";ahT.append(ah3,ahS);
+const ax=mk("button","x");ax.type="button";ax.setAttribute("aria-label","Fechar");ax.innerHTML=admSvg('<path d="M6 6l12 12M18 6L6 18"/>');
+ahd.append(ahRing,ahT,ax);
+const amn=mk("div","mn");
+const afab=mk("button","fab");afab.type="button";afab.innerHTML=admSvg('<path d="M12 5v14M5 12h14"/>',28);
+const abar=mk("div","bar");abar.setAttribute("role","tablist");
+const ash=mk("div","sh");
+abox.append(ahd,amn,afab,abar,ash);adm.append(abox);document.body.append(adm);
+function admClose(){adm.classList.remove("on");ash.classList.remove("on");document.documentElement.style.overflow=""}
+ax.onclick=admClose;
+adm.addEventListener("click",e=>{if(e.target===adm)admClose()});
+ash.addEventListener("click",e=>{if(e.target===ash)ash.classList.remove("on")});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!adm.classList.contains("on"))return;if(ash.classList.contains("on"))ash.classList.remove("on");else admClose()});
 async function checkAdmin(){
 try{
 const {data}=await sb.rpc("sou_admin");
@@ -4629,19 +4672,11 @@ isAdmin=data===true;
 }catch(e){isAdmin=false}
 admbtn.classList.toggle("on",isAdmin);
 }
-async function aRender(msg,isErr){
-abody.textContent="";
-const h=document.createElement("h3");h.textContent="Painel da administração";abody.append(h);
-const tabs=document.createElement("div");tabs.className="tabs";
-Object.keys(TABS).forEach(k=>{
-const b=document.createElement("button");b.type="button";b.textContent=TABS[k].nome;
-if(k===aTab)b.className="on";
-b.onclick=()=>{aTab=k;aRender()};tabs.append(b);
-});
-abody.append(tabs);
-const cfg=TABS[aTab];
+function admOpenForm(){
+const cfg=TABS[aTab];if(!cfg)return;
+ash.textContent="";
 const form=document.createElement("form");
-const h4=document.createElement("h4");h4.textContent="Adicionar em "+cfg.nome;form.append(h4);
+const h4=mk("h4");h4.textContent=cfg.add;form.append(h4);
 cfg.campos.forEach(c=>{
 const lb=document.createElement("label");lb.textContent=c[1];
 const el=document.createElement(c[2]==="textarea"?"textarea":(c[2]==="select"?"select":"input"));
@@ -4649,10 +4684,13 @@ if(c[2]!=="textarea"&&c[2]!=="input")el.type=c[2];
 if(c[2]==="number"){el.min=1;el.max=10;el.required=true}
 el.name=c[0];form.append(lb,el);
 });
-const sv=document.createElement("button");sv.className="save";sv.type="submit";sv.textContent="Salvar";form.append(sv);
-const m=document.createElement("p");m.className="msg"+(isErr?" err":"");m.textContent=msg||"";form.append(m);
+const m=mk("p","msg");m.hidden=true;form.append(m);
+const bt=mk("div","btns");
+const cn=mk("button","cancel");cn.type="button";cn.textContent="Cancelar";cn.onclick=()=>ash.classList.remove("on");
+const sv=mk("button","save");sv.type="submit";sv.textContent="Salvar";
+bt.append(cn,sv);form.append(bt);
 form.onsubmit=async ev=>{
-ev.preventDefault();sv.disabled=true;
+ev.preventDefault();sv.disabled=true;m.hidden=true;
 const row={};
 cfg.campos.forEach(c=>{
 let v=(form.elements[c[0]].value||"").trim();
@@ -4662,32 +4700,63 @@ if(c[2]==="number"&&v!==null)v=Number(v);
 if(v!==null)row[c[0]]=v;
 });
 const {error}=await sb.from(aTab).insert(row);
-if(error){sv.disabled=false;aRender("Não foi possível salvar: "+error.message,true);return}
-loadPublic();aRender("Salvo!");
+if(error){sv.disabled=false;m.className="msg err";m.textContent="Não foi possível salvar: "+error.message;m.hidden=false;return}
+ash.classList.remove("on");loadPublic();aRender("Salvo!");
 };
-abody.append(form);
-const h4b=document.createElement("h4");h4b.textContent="Já cadastrados";abody.append(h4b);
+ash.append(form);ash.classList.add("on");
+}
+afab.onclick=()=>{if(aTab!=="comunidade")admOpenForm()};
+async function aRender(msg,isErr){
+const my=++admTok,cfg=ADMALL[aTab];
+const u=window.egcUser&&window.egcUser(),nm=(u&&u.name)||"Administrador";
+ahIn.textContent=String(nm).trim().charAt(0).toUpperCase()||"A";ahS.textContent=nm+" · ADM";
+abar.textContent="";
+Object.keys(ADMALL).forEach(k=>{
+const b=mk("button",k===aTab?"on":"");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",k===aTab?"true":"false");
+b.innerHTML=admSvg(ADMALL[k].ico);b.append(ADMALL[k].rot);
+b.onclick=()=>{if(k===aTab)return;aTab=k;ash.classList.remove("on");aRender()};
+abar.append(b);
+});
+afab.style.display=aTab==="comunidade"?"none":"";
+if(cfg.add)afab.setAttribute("aria-label",cfg.add);
+amn.textContent="";amn.scrollTop=0;
+const h2=mk("h2"),ct=mk("span","ct");ct.hidden=true;h2.append(cfg.nome,ct);
+const sub=mk("p","sub");sub.textContent=cfg.desc;
+amn.append(h2,sub);
+if(msg){const p=mk("p","msg"+(isErr?" err":""));p.textContent=msg;amn.append(p)}
+if(aTab==="comunidade"){
+const host=mk("div","com");amn.append(host);
+if(window.EGCComunidade&&EGCComunidade.mountAdmin)EGCComunidade.mountAdmin(host);
+else{const p=mk("p","msg err");p.textContent="O módulo da Comunidade não carregou. Confira se o egc-comunidade.js está no site.";amn.append(p)}
+return;
+}
 let q=sb.from(aTab).select("*");
 q=aTab==="top10"?q.order("semana",{ascending:false}).order("posicao",{ascending:true}):q.order("id",{ascending:false});
 const {data,error}=await q;
+if(my!==admTok)return;
 if(error||!data||!data.length){
-const p=document.createElement("p");p.className="msg";p.textContent=error?"Erro ao carregar.":"Nada cadastrado ainda.";abody.append(p);return;
+const p=mk("p","msg pl");p.textContent=error?"Erro ao carregar.":"Nada cadastrado ainda. Toque no + para adicionar.";amn.append(p);return;
 }
+ct.textContent=data.length;ct.hidden=false;
 data.forEach(r=>{
-const d=document.createElement("div");d.className="row";
-const s=document.createElement("span");const [a,b]=cfg.mostra(r);
-s.textContent=a;const sm=document.createElement("small");sm.textContent=b;s.append(sm);
-const x=document.createElement("button");x.className="del";x.type="button";x.textContent="Apagar";
+const it=mk("div","it");
+const rg=mk("span","arg big"),ri=mk("span");ri.textContent=cfg.av(r);rg.append(ri);
+const tx=mk("div","tx"),b=mk("b"),sm=mk("small");
+b.textContent=cfg.tit?cfg.tit(r):cfg.mostra(r)[0];
+if(cfg.pill){const pl=mk("span","pill"),dot=document.createElement("i");pl.append(dot,cfg.pill(r));sm.append(pl);const ex=cfg.extra(r);if(ex)sm.append(ex)}
+else sm.textContent=cfg.mostra(r)[1];
+tx.append(b,sm);
+const x=mk("button","del");x.type="button";x.setAttribute("aria-label","Apagar");x.innerHTML=admSvg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>');
 x.onclick=async()=>{
 if(!confirm("Apagar este item?"))return;
 const {error}=await sb.from(aTab).delete().eq("id",r.id);
 if(error){aRender("Não foi possível apagar: "+error.message,true);return}
 loadPublic();aRender("Apagado.");
 };
-d.append(s,x);abody.append(d);
+it.append(rg,tx,x);amn.append(it);
 });
 }
-admbtn.onclick=()=>{if(!isAdmin)return;adm.classList.add("on");aRender()};
+admbtn.onclick=()=>{if(!isAdmin)return;adm.classList.add("on");document.documentElement.style.overflow="hidden";aRender()};
 
 /* ---------- listas públicas (qualquer visitante vê) ---------- */
 async function loadPublic(){
