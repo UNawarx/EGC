@@ -245,6 +245,89 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 .pub-list .it small{display:block;color:var(--tx2)}
 .cd{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}.cd div{min-width:78px;padding:10px 12px;text-align:center;border:1px solid var(--line);background:var(--bg2)}.cd b{display:block;font:700 28px/1 Oxanium,sans-serif;color:var(--gold)}.cd span{font-size:13px;color:var(--tx2)}.cdn{color:var(--tx2);font-size:15px;margin:0 0 20px}
 </style>
+<style id="egc-formas">
+/* ===== EGC: formas variadas e efeitos (sobrescreve o visual quadrado) ===== */
+:root{--r1:30px 5px 30px 5px;--r2:5px 30px 5px 30px;--glow:rgba(242,185,12,.18)}
+
+/* menu: links viram pílulas */
+nav a{min-height:40px;margin:8px 2px;border-radius:999px;transition:color .2s,background .25s}
+nav a:hover{background:rgba(242,185,12,.1)}
+
+/* títulos: sublinhado em pílula com brilho */
+h2::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc),rgba(242,185,12,0));box-shadow:0 0 12px rgba(242,185,12,.5)}
+.sec.in h2::after{width:96px}
+
+/* cards: cantos alternados + fundo em degradê + brilho que passa no hover */
+.card{position:relative;overflow:hidden;border-radius:var(--r1);background:linear-gradient(160deg,#18151f 0%,#100e15 62%,#16110a 100%);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.g>.card:nth-child(even),.al>.card:nth-child(even){border-radius:var(--r2)}
+.g>.card:nth-child(3n){border-radius:28px}
+.card:hover{box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 28px var(--glow)}
+.card::before,.m::before,.rk div::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,214,70,.16) 50%,transparent 68%);transform:translateX(-130%);transition:transform .8s ease;pointer-events:none}
+.card:hover::before,.m:hover::before,.rk div:hover::before{transform:translateX(130%)}
+
+/* números dos passos: hexágono dourado */
+.card .num{display:inline-grid;place-items:center;min-width:56px;height:56px;padding:0 10px;font-size:24px;color:var(--on);background:linear-gradient(135deg,#FFD95A,#F2B90C 60%,#B07D00);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.card:hover .num{transform:scale(1.12) rotate(-6deg)}
+
+/* punições: losango com brilho na cor da punição */
+.pu i{border-radius:4px;transform:rotate(45deg);box-shadow:0 0 12px var(--c)}
+
+/* hierarquia: etiquetas em pílula */
+.hc li{padding:6px 16px;border-radius:999px;background:linear-gradient(135deg,#1a1620,#0E0C12);transition:border-color .2s,color .2s,transform .2s}
+.hc li:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+
+/* regras: acordeão em blocos arredondados */
+.rl details{margin:0 0 10px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:rgba(18,16,22,.7);transition:border-color .3s,background .3s,box-shadow .3s}
+.rl details:nth-child(even){border-radius:5px 24px 5px 24px}
+.rl details[open]{border-color:#6B5208;background:#17130A;box-shadow:0 0 22px rgba(242,185,12,.1)}
+.rl summary::after{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(242,185,12,.12);font-size:20px;line-height:1;transition:transform .35s,background .3s,color .3s}
+.rl details[open] summary::after{transform:rotate(180deg);background:var(--gold);color:var(--on)}
+.rl details[open] p{animation:rlin .4s ease}
+@keyframes rlin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* RankPower: selos com cantos diferentes */
+.rk div{position:relative;overflow:hidden;border-radius:22px 22px 22px 6px;background:linear-gradient(180deg,#1b1721,#121016)}
+.rk div:nth-child(even){border-radius:6px 22px 22px 22px}
+.rk div:hover{box-shadow:0 0 22px var(--glow)}
+
+/* membros: aba em pílula; top em quadrado arredondado dourado */
+.m{position:relative;overflow:hidden;padding-left:10px;border-radius:999px 22px 22px 999px}
+.m.top{border-radius:22px;background:linear-gradient(135deg,#251d08,#17130A);box-shadow:0 0 22px rgba(242,185,12,.14)}
+.m.top .av{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#FFD95A,#B07D00);color:var(--on)}
+.m.top .av img{border-radius:0}
+
+/* chaveamento */
+.tm,.wn{border-radius:14px}
+.tm.w,.wn.win{border-radius:14px 4px 14px 4px}
+.tm.w{box-shadow:0 0 16px var(--glow)}
+
+/* tabelas */
+.tw{border-radius:22px 4px 22px 4px}
+.wt tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
+.wt tbody tr:hover td:first-child{color:var(--gold)}
+
+/* contagem do top 10 */
+.cd div{border-radius:20px 6px 20px 6px;background:linear-gradient(160deg,#1a1620,#100e15)}
+.cd div:nth-child(even){border-radius:6px 20px 6px 20px}
+.cd b{text-shadow:0 0 14px rgba(242,185,12,.45)}
+
+/* listas de prêmios e treinos */
+.pub-list .it{border-radius:5px 22px 5px 22px;border-left:3px solid var(--gold);background:linear-gradient(160deg,#18151f,#100e15);transition:transform .25s,box-shadow .25s}
+.pub-list .it:hover{transform:translateX(4px);box-shadow:0 0 20px var(--glow)}
+
+/* história dos nomes */
+.st{border-radius:30px 6px 30px 6px}
+.st img{border-radius:18px}
+
+/* botão: mantém o formato inclinado e ganha um reflexo que corre no hover */
+.btn{background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;background-repeat:no-repeat;transition:background-position .7s,filter .2s,transform .2s}
+.btn:hover{background-position:-50% 0}
+
+/* janela de entrar no clã */
+.jmb{border-radius:28px 6px 28px 6px}
+.jm input,.jm textarea{border-radius:12px}
+.jmk{border-radius:12px}
+</style>
 </head>
 <body>
 <div class="nb" id="nb1" aria-hidden="true"></div><div class="nb" id="nb2" aria-hidden="true"></div><canvas id="sp" aria-hidden="true"></canvas>
