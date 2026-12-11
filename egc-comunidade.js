@@ -21,10 +21,14 @@ const CSS=`
 @keyframes rise{from{opacity:0;transform:translateY(28px) scale(.97)}}
 .ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .ring{padding:2px;border-radius:50%;background:conic-gradient(#f2b90c,#ffe58a,#b07d00,#f2b90c)}
-.av{width:30px;height:30px;border-radius:50%;background:#1d1809;border:1px solid #6b5208;color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.av{overflow:hidden;width:30px;height:30px;border-radius:50%;background:#1d1809;border:1px solid #6b5208;color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
 .ring .av{width:36px;height:36px;font-size:15px;border:2px solid var(--bg2)}
 .nm b{color:#fff}.nm small{display:block;color:var(--tx2);font-size:12px;line-height:1.2}
-.badge{background:var(--gold);color:#0b0a0f;font-size:10px;font-weight:700;padding:0 5px;border-radius:3px;margin-left:4px}
+.post.tw{display:flex;gap:12px;padding:14px 16px}.tw .ring{align-self:flex-start;flex:none}.tw .ring .av{width:42px;height:42px;font-size:17px}
+.tw-b{flex:1;min-width:0}.tw-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tw-h b{color:#fff;font-size:15px;overflow-wrap:anywhere}.tw-t{color:var(--tx2);font-size:14px}.tw-h .del{margin-left:auto}
+.tw-x{margin:4px 0 10px;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx)}.tw-x.s{font-size:23px;line-height:1.35}
+.tw .pf{padding:0}.tw-a{display:flex;gap:30px;margin-left:-6px}.tw-a .ic{display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:14px;line-height:1}.tw-a .ic.on{color:#f4245e}.tw-a .ic span{min-width:8px}
+.txb{padding:2px 16px 12px;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx)}.txb.s{font-size:21px;line-height:1.4;font-weight:500;padding:6px 16px 14px}.badge.imp{background:linear-gradient(135deg,#FFD95A,#F2B90C);box-shadow:0 0 8px rgba(242,185,12,.6)}.badge{background:var(--gold);color:#0b0a0f;font-size:10px;font-weight:700;padding:0 5px;border-radius:3px;margin-left:4px}
 .del{margin-left:auto;background:none;border:1px solid #7a3340;color:var(--red);font-size:12px;padding:3px 9px;border-radius:6px}
 .med{position:relative;background:#000;user-select:none;-webkit-user-select:none}
 .med img{display:block;width:100%;max-height:560px;object-fit:cover}
@@ -85,6 +89,13 @@ const blobURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.res
 let cfg,api,posts=[],open=null,host,R,cv,ctx,siteEl,W=0,H=0,p=0,busy=false,origin={x:0,y:0},siteOff={x:0,y:0},BH=[],small=false,lists=[],prevOverflow='',toastH;
 const user=()=>(cfg.user&&cfg.user())||null;
 const isAdm=()=>!!(user()&&user().isAdmin);
+const canPost=()=>{const u=user();return !!u&&(u.isAdmin||u.member===true)};
+const mine=x=>isAdm()||(!!user()&&x.by===user().name);
+const PAPEIS=[[/patrick/i,'STAFF'],[/wolf/i,'IMPERADOR']];
+const papel=n=>{const p=PAPEIS.find(r=>r[0].test(n||''));return p?p[1]:''};
+const foto=n=>{const u=user();if(u&&u.pic&&n===u.name)return u.pic;return(window.egcPic&&window.egcPic(n))||''};
+const avh=n=>{const p=foto(n);return p?`<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc((n||'?')[0])};
+const bdg=n=>papel(n)?`<span class="badge ${papel(n)==='IMPERADOR'?'imp':''}">${papel(n)}</span>`:'';
 const liked=a=>!!user()&&a.likes.includes(user().name);
 const find=id=>posts.find(x=>x.id==id);
 function toast(m){if(!R)return;const t=R.querySelector('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastH);toastH=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -187,20 +198,23 @@ function supabaseApi(sb,bucket){
 /* ---------- Feed ---------- */
 function foot(x){
   const n=x.cm.length;
+  if(!x.img&&!x.vid)return `<div class="tw-a"><button class="ic" data-cmt="${x.id}" aria-label="Comentar">${BUBBLE}<span>${n||''}</span></button><button class="ic ${liked(x)?'on':''}" data-lk="${x.id}" aria-label="Curtir">${HEART}<span>${x.likes.length||''}</span></button></div>`;
   return `<div class="acts"><button class="ic ${liked(x)?'on':''}" data-lk="${x.id}" aria-label="Curtir">${HEART}</button><button class="ic" data-cmt="${x.id}" aria-label="Comentar">${BUBBLE}</button></div>
   <div class="lc">${plural(x.likes.length,'curtida','curtidas')}</div>
-  ${x.txt?`<p class="cap"><b>${esc(x.by)}</b> ${esc(x.txt)}</p>`:''}
+  ${x.txt&&(x.img||x.vid)?`<p class="cap"><b>${esc(x.by)}</b> ${esc(x.txt)}</p>`:''}
   ${n>2?`<button class="more" data-cmt="${x.id}">Ver todos os ${n} comentários</button>`:''}
   ${x.cm.slice(-2).map(c=>`<p class="cp"><b>${esc(c.by)}</b> ${esc(c.txt)}</p>`).join('')}
   <button class="more" data-cmt="${x.id}">Adicione um comentário...</button>`;
 }
 function renderFeed(anim){
-  R.querySelector('#feed').innerHTML=posts.length?posts.map((x,i)=>`<article class="post" data-post="${x.id}" style="${anim?`animation-delay:${i*.12+.1}s`:'animation:none'}">
-    <div class="ph"><span class="ring"><span class="av">${esc((x.by||'?')[0])}</span></span><div class="nm"><div><b>${esc(x.by)}</b><span class="badge">ADM</span></div><small>${rel(x.t)}</small></div>${isAdm()?`<button class="del" data-del="${x.id}">Apagar</button>`:''}</div>
+  R.querySelector('#feed').innerHTML=posts.length?posts.map((x,i)=>{const dl=anim?`animation-delay:${i*.12+.1}s`:'animation:none';
+    if(!x.img&&!x.vid)return `<article class="post tw" data-post="${x.id}" style="${dl}"><span class="ring"><span class="av">${avh(x.by)}</span></span><div class="tw-b"><div class="tw-h"><b>${esc(x.by)}</b>${bdg(x.by)}<span class="tw-t">· ${rel(x.t)}</span>${mine(x)?`<button class="del" data-del="${x.id}">Apagar</button>`:''}</div><div class="tw-x${(x.txt||'').length<=90?' s':''}">${esc(x.txt)}</div><div class="pf">${foot(x)}</div></div></article>`;
+    return (`<article class="post" data-post="${x.id}" style="${dl}">
+    <div class="ph"><span class="ring"><span class="av">${avh(x.by)}</span></span><div class="nm"><div><b>${esc(x.by)}</b>${bdg(x.by)}</div><small>${rel(x.t)}</small></div>${mine(x)?`<button class="del" data-del="${x.id}">Apagar</button>`:''}</div>
     ${x.img?`<div class="med" data-m="${x.id}"><img src="${esc(x.img)}" alt="Foto publicada" loading="lazy"><span class="burst">${HEART}</span></div>`:''}
     ${x.vid?`<div class="vid" data-v="${x.id}"><img src="${esc(x.vid.poster)}" alt="Miniatura do vídeo"><span class="play">▶</span><span class="dur">${fm(x.vid.e-x.vid.s)}</span></div>`:''}
-    <div class="pf">${foot(x)}</div></article>`).join(''):'<p class="empty">Nenhuma publicação ainda.</p>';
-  R.querySelector('#pub').hidden=!isAdm();
+    <div class="pf">${foot(x)}</div></article>`);}).join(''):'<p class="empty">Nenhuma publicação ainda.</p>';
+  R.querySelector('#pub').hidden=!canPost();
 }
 function updPost(x){const el=R.querySelector(`[data-post="${x.id}"] .pf`);if(el)el.innerHTML=foot(x)}
 function setPost(x){if(!x)return;posts=posts.map(k=>k.id==x.id?x:k);updPost(x);if(open==x.id)renderSheet();refreshLists()}
@@ -214,7 +228,7 @@ function renderSheet(){
   R.querySelector('#sav').textContent=me?me.name[0]:'?';
   R.querySelector('#sin').placeholder=me?'Adicione um comentário...':'Entre para comentar';
   R.querySelector('#sin').disabled=!me;
-  R.querySelector('#slist').innerHTML=x.cm.length?x.cm.map(c=>`<div class="cmt"><span class="av">${esc((c.by||'?')[0])}</span><div class="ct"><b>${esc(c.by)}</b>${c.adm?'<span class="badge">ADM</span>':''} ${esc(c.txt)}<small>${rel(c.t)}</small></div>
+  R.querySelector('#slist').innerHTML=x.cm.length?x.cm.map(c=>`<div class="cmt"><span class="av">${avh(c.by)}</span><div class="ct"><b>${esc(c.by)}</b>${papel(c.by)?bdg(c.by):c.adm?'<span class="badge">ADM</span>':''} ${esc(c.txt)}<small>${rel(c.t)}</small></div>
     <div class="ca"><button class="ic ${liked(c)?'on':''}" data-cl="${x.id}.${c.id}" aria-label="Curtir comentário">${HEART}</button><span class="n">${c.likes.length||''}</span>${me&&(me.isAdmin||c.by===me.name)?`<button class="x" data-cd="${x.id}.${c.id}" aria-label="Apagar comentário">×</button>`:''}</div></div>`).join(''):'<p class="empty">Ainda não há comentários. Seja o primeiro!</p>';
 }
 async function sendC(){
@@ -275,13 +289,13 @@ function posterBlob(url,s){return new Promise(ok=>{
 })}
 function composer(box){
   let img=null,pv=null;const q=s=>box.querySelector(s),MAX=cfg.maxClip;
-  const listHTML=()=>posts.length?posts.map(x=>`<div class="li"><div class="row">${x.img?`<img src="${esc(x.img)}" alt="">`:''}${x.vid&&x.vid.poster?`<img src="${esc(x.vid.poster)}" alt="">`:''}<div>${esc(x.txt||(x.vid?'(só vídeo)':'(só foto)'))}<br><small>${esc(x.by)} — ${fmt(x.t)}<br>♥ ${x.likes.length} · 💬 ${x.cm.length}</small></div><button class="btn r" data-del="${x.id}">Apagar</button></div>
+  const listHTML=()=>posts.filter(mine).length?posts.filter(mine).map(x=>`<div class="li"><div class="row">${x.img?`<img src="${esc(x.img)}" alt="">`:''}${x.vid&&x.vid.poster?`<img src="${esc(x.vid.poster)}" alt="">`:''}<div>${esc(x.txt||(x.vid?'(só vídeo)':'(só foto)'))}<br><small>${esc(x.by)} — ${fmt(x.t)}<br>♥ ${x.likes.length} · 💬 ${x.cm.length}</small></div><button class="btn r" data-del="${x.id}">Apagar</button></div>
     ${x.cm.map(c=>`<div style="font-size:13px;color:var(--tx2);margin-top:6px;border-left:2px solid #6b5208;padding-left:8px"><b style="color:var(--tx)">${esc(c.by)}:</b> ${esc(c.txt)} <button class="btn r" style="float:right;padding:0 7px" data-dc="${x.id}.${c.id}">×</button></div>`).join('')}
     <div class="cf"><input class="in" data-ci="${x.id}" placeholder="Comentar como ADM..."><button class="btn g" data-cs="${x.id}">Comentar</button></div></div>`).join(''):'<p class="hint">Nada publicado ainda.</p>';
   box.innerHTML=`${api.needsKey?`<div class="card" id="keybox"><h4>Chave de administrador</h4><div class="cf"><input class="in" id="key" type="password" placeholder="Cole a chave do servidor"><button class="btn g" id="savekey">Salvar</button></div></div>`:''}
    <div class="card"><h4>Nova publicação</h4>
-   <label>Foto ou vídeo (opcional). Vídeo: até ${fm(MAX)}; se for maior, você escolhe o trecho.</label><input type="file" id="ph" class="in"><div id="vbox"></div>
-   <label style="margin-top:10px">Legenda (opcional)</label><textarea id="cap" class="in" rows="3" maxlength="1000"></textarea>
+   <label>O que está acontecendo?</label><textarea id="cap" class="in" rows="5" maxlength="1000" placeholder="Escreva aqui..." style="font-size:16px"></textarea>
+   <label style="margin-top:10px">Adicionar foto ou vídeo (opcional). Vídeo: até ${fm(MAX)}; se for maior, você escolhe o trecho.</label><input type="file" id="ph" class="in"><div id="vbox"></div>
    <p style="margin:12px 0 0"><button class="btn s" id="go">Publicar</button> <small id="msg" style="color:var(--tx2);margin-left:6px"></small></p></div>
    <div class="card"><h4>Já publicadas</h4><div id="plist"></div></div>`;
   const msg=t=>q('#msg').textContent=t,fill=()=>{if(!box.isConnected)return false;q('#plist').innerHTML=listHTML();return true};
@@ -323,7 +337,7 @@ function composer(box){
     if(t.id!=='go')return;
     const txt=q('#cap').value.trim(),file=q('#ph').files[0];
     if(file&&!img&&!pv)return msg('A mídia ainda não carregou ou não foi aceita.');
-    if(!txt&&!img&&!pv)return msg('Coloque uma foto, vídeo ou legenda.');
+    if(!txt&&!img&&!pv)return msg('Escreva algo ou escolha uma foto/vídeo.');
     t.disabled=true;msg(pv?'Enviando vídeo... pode demorar':'Publicando...');
     try{
       const o={txt,image:img};if(pv){o.video=pv.file;o.start=pv.s;o.end=pv.e;o.poster=await posterBlob(pv.url,pv.s)}
