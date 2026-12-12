@@ -5147,7 +5147,7 @@ if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(WH_AVISO))retur
 var img=p.img||(p.vid&&p.vid.poster)||"";
 var emb={title:"Nova publicação na Comunidade EGC",url:location.origin+location.pathname,description:(p.txt||"").slice(0,300),color:0xf0b429,author:{name:p.by||"Membro"}};
 if(img&&/^https:/.test(img))emb.image={url:img};
-fetch(WH_AVISO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:"@everyone",allowed_mentions:{parse:["everyone"]},embeds:[emb]})}).catch(function(){});
+fetch(WH_AVISO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({embeds:[emb]})}).catch(function(){});
 },
 user:function(){return window.egcUser&&window.egcUser()},
 loginMessage:"Entre com o Discord para participar",
