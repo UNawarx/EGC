@@ -79,14 +79,20 @@ const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-9.7-10C1.1 7.6 3.2 
 const BUBBLE='<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const fmt=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-const rel=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`};
+const LANG=()=>document.documentElement.lang==='en'?'en':'pt';
+const TX={
+pt:{oops:'Algo deu errado',like:'Curtir',comment:'Comentar',like1:'curtida',likesN:'curtidas',viewAll:n=>`Ver todos os ${n} comentários`,addCmt:'Adicione um comentário...',del:'Apagar',photoAlt:'Foto publicada',thumbAlt:'Miniatura do vídeo',noPosts:'Nenhuma publicação ainda.',loginToCmt:'Entre para comentar',likeCmt:'Curtir comentário',delCmt:'Apagar comentário',noCmts:'Ainda não há comentários. Seja o primeiro!',fullscreen:'Tela cheia',loading:'Carregando...',backSite:'Voltar ao site',community:'Comunidade',publish:'Publicar',publishPlus:'+ Publicar',comments:'Comentários',close:'Fechar',emperor:'IMPERADOR',now:'agora',ago:(n,u)=>`há ${n} ${u}`},
+en:{oops:'Something went wrong',like:'Like',comment:'Comment',like1:'like',likesN:'likes',viewAll:n=>`View all ${n} comments`,addCmt:'Add a comment...',del:'Delete',photoAlt:'Published photo',thumbAlt:'Video thumbnail',noPosts:'No posts yet.',loginToCmt:'Log in to comment',likeCmt:'Like comment',delCmt:'Delete comment',noCmts:'No comments yet. Be the first!',fullscreen:'Fullscreen',loading:'Loading...',backSite:'Back to site',community:'Community',publish:'Post',publishPlus:'+ Post',comments:'Comments',close:'Close',emperor:'EMPEROR',now:'now',ago:(n,u)=>`${n} ${u} ago`}
+};
+const $t=k=>TX[LANG()][k];
+const fmt=t=>new Date(t).toLocaleString(LANG()==='en'?'en-US':'pt-BR',{dateStyle:'short',timeStyle:'short'});
+const rel=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?$t('now'):m<60?$t('ago')(m,'min'):m<1440?$t('ago')(Math.round(m/60),'h'):$t('ago')(Math.round(m/1440),'d')};
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(x,a,b)=>clamp((x-a)/(b-a));
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 const blobURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 
-let cfg,api,posts=[],open=null,host,R,cv,ctx,siteEl,W=0,H=0,p=0,busy=false,origin={x:0,y:0},siteOff={x:0,y:0},BH=[],small=false,lists=[],prevOverflow='',toastH;
+let loaded=false,cfg,api,posts=[],open=null,host,R,cv,ctx,siteEl,W=0,H=0,p=0,busy=false,origin={x:0,y:0},siteOff={x:0,y:0},BH=[],small=false,lists=[],prevOverflow='',toastH;
 const user=()=>(cfg.user&&cfg.user())||null;
 const isAdm=()=>!!(user()&&user().isAdmin);
 const canPost=()=>{const u=user();return !!u&&(u.isAdmin||u.member===true)};
@@ -95,12 +101,13 @@ const PAPEIS=[[/patrick/i,'STAFF'],[/wolf/i,'IMPERADOR']];
 const papel=n=>{const p=PAPEIS.find(r=>r[0].test(n||''));return p?p[1]:''};
 const foto=n=>{const u=user();if(u&&u.pic&&n===u.name)return u.pic;return(window.egcPic&&window.egcPic(n))||''};
 const avh=n=>{const p=foto(n);return p?`<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc((n||'?')[0])};
-const bdg=n=>papel(n)?`<span class="badge ${papel(n)==='IMPERADOR'?'imp':''}">${papel(n)}</span>`:'';
+const bdg=n=>papel(n)?`<span class="badge ${papel(n)==='IMPERADOR'?'imp':''}">${papel(n)==='IMPERADOR'?$t('emperor'):papel(n)}</span>`:'';
 const liked=a=>!!user()&&a.likes.includes(user().name);
 const find=id=>posts.find(x=>x.id==id);
 function toast(m){if(!R)return;const t=R.querySelector('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastH);toastH=setTimeout(()=>t.classList.remove('on'),2200)}
-function need(){const u=user();if(!u)toast(cfg.loginMessage);return u}
-async function safe(fn){try{return await fn()}catch(e){toast(e.message||'Algo deu errado');return null}}
+const LM=()=>(LANG()==='en'&&cfg.loginMessageEn)||cfg.loginMessage;
+function need(){const u=user();if(!u)toast(LM());return u}
+async function safe(fn){try{return await fn()}catch(e){toast(e.message||$t('oops'));return null}}
 
 /* ---------- Adaptadores de dados ---------- */
 function localApi(key){
@@ -157,7 +164,7 @@ function supabaseApi(sb,bucket){
     cm:(r.com_comments||[]).slice().sort((a,b)=>T(a.criado)-T(b.criado)).map(c=>({id:c.id,by:c.autor,adm:!!c.adm,txt:c.txt,t:T(c.criado),likes:(c.com_comment_likes||[]).map(l=>l.nome)}))});
   const ok=r=>{if(r.error)throw new Error(r.error.message||'Erro');return r.data};
   const one=async id=>mapP(ok(await sb.from('com_posts').select(SEL).eq('id',id).single()));
-  const uid=async()=>{const r=await sb.auth.getUser();const u=r.data&&r.data.user;if(!u)throw new Error(cfg.loginMessage);return u.id};
+  const uid=async()=>{const r=await sb.auth.getUser();const u=r.data&&r.data.user;if(!u)throw new Error(LM());return u.id};
   const nm=()=>(user()||{}).name||'?';
   const extOf=(b,n)=>{const m=(b.type||'').split('/')[1];if(m)return m.replace('quicktime','mov').replace('jpeg','jpg');const e=/\.(\w+)$/.exec(n||'');return e?e[1].toLowerCase():'bin'};
   const up=async(blob,name)=>{
@@ -198,22 +205,22 @@ function supabaseApi(sb,bucket){
 /* ---------- Feed ---------- */
 function foot(x){
   const n=x.cm.length;
-  if(!x.img&&!x.vid)return `<div class="tw-a"><button class="ic" data-cmt="${x.id}" aria-label="Comentar">${BUBBLE}<span>${n||''}</span></button><button class="ic ${liked(x)?'on':''}" data-lk="${x.id}" aria-label="Curtir">${HEART}<span>${x.likes.length||''}</span></button></div>`;
-  return `<div class="acts"><button class="ic ${liked(x)?'on':''}" data-lk="${x.id}" aria-label="Curtir">${HEART}</button><button class="ic" data-cmt="${x.id}" aria-label="Comentar">${BUBBLE}</button></div>
-  <div class="lc">${plural(x.likes.length,'curtida','curtidas')}</div>
+  if(!x.img&&!x.vid)return `<div class="tw-a"><button class="ic" data-cmt="${x.id}" aria-label="${$t('comment')}">${BUBBLE}<span>${n||''}</span></button><button class="ic ${liked(x)?'on':''}" data-lk="${x.id}" aria-label="${$t('like')}">${HEART}<span>${x.likes.length||''}</span></button></div>`;
+  return `<div class="acts"><button class="ic ${liked(x)?'on':''}" data-lk="${x.id}" aria-label="${$t('like')}">${HEART}</button><button class="ic" data-cmt="${x.id}" aria-label="${$t('comment')}">${BUBBLE}</button></div>
+  <div class="lc">${plural(x.likes.length,$t('like1'),$t('likesN'))}</div>
   ${x.txt&&(x.img||x.vid)?`<p class="cap"><b>${esc(x.by)}</b> ${esc(x.txt)}</p>`:''}
-  ${n>2?`<button class="more" data-cmt="${x.id}">Ver todos os ${n} comentários</button>`:''}
+  ${n>2?`<button class="more" data-cmt="${x.id}">${$t('viewAll')(n)}</button>`:''}
   ${x.cm.slice(-2).map(c=>`<p class="cp"><b>${esc(c.by)}</b> ${esc(c.txt)}</p>`).join('')}
-  <button class="more" data-cmt="${x.id}">Adicione um comentário...</button>`;
+  <button class="more" data-cmt="${x.id}">${$t('addCmt')}</button>`;
 }
 function renderFeed(anim){
   R.querySelector('#feed').innerHTML=posts.length?posts.map((x,i)=>{const dl=anim?`animation-delay:${i*.12+.1}s`:'animation:none';
-    if(!x.img&&!x.vid)return `<article class="post tw" data-post="${x.id}" style="${dl}"><span class="ring"><span class="av">${avh(x.by)}</span></span><div class="tw-b"><div class="tw-h"><b>${esc(x.by)}</b>${bdg(x.by)}<span class="tw-t">· ${rel(x.t)}</span>${mine(x)?`<button class="del" data-del="${x.id}">Apagar</button>`:''}</div><div class="tw-x${(x.txt||'').length<=90?' s':''}">${esc(x.txt)}</div><div class="pf">${foot(x)}</div></div></article>`;
+    if(!x.img&&!x.vid)return `<article class="post tw" data-post="${x.id}" style="${dl}"><span class="ring"><span class="av">${avh(x.by)}</span></span><div class="tw-b"><div class="tw-h"><b>${esc(x.by)}</b>${bdg(x.by)}<span class="tw-t">· ${rel(x.t)}</span>${mine(x)?`<button class="del" data-del="${x.id}">${$t('del')}</button>`:''}</div><div class="tw-x${(x.txt||'').length<=90?' s':''}">${esc(x.txt)}</div><div class="pf">${foot(x)}</div></div></article>`;
     return (`<article class="post" data-post="${x.id}" style="${dl}">
-    <div class="ph"><span class="ring"><span class="av">${avh(x.by)}</span></span><div class="nm"><div><b>${esc(x.by)}</b>${bdg(x.by)}</div><small>${rel(x.t)}</small></div>${mine(x)?`<button class="del" data-del="${x.id}">Apagar</button>`:''}</div>
-    ${x.img?`<div class="med" data-m="${x.id}"><img src="${esc(x.img)}" alt="Foto publicada" loading="lazy"><span class="burst">${HEART}</span></div>`:''}
-    ${x.vid?`<div class="vid" data-v="${x.id}"><img src="${esc(x.vid.poster)}" alt="Miniatura do vídeo"><span class="play">▶</span><span class="dur">${fm(x.vid.e-x.vid.s)}</span></div>`:''}
-    <div class="pf">${foot(x)}</div></article>`);}).join(''):'<p class="empty">Nenhuma publicação ainda.</p>';
+    <div class="ph"><span class="ring"><span class="av">${avh(x.by)}</span></span><div class="nm"><div><b>${esc(x.by)}</b>${bdg(x.by)}</div><small>${rel(x.t)}</small></div>${mine(x)?`<button class="del" data-del="${x.id}">${$t('del')}</button>`:''}</div>
+    ${x.img?`<div class="med" data-m="${x.id}"><img src="${esc(x.img)}" alt="${$t('photoAlt')}" loading="lazy"><span class="burst">${HEART}</span></div>`:''}
+    ${x.vid?`<div class="vid" data-v="${x.id}"><img src="${esc(x.vid.poster)}" alt="${$t('thumbAlt')}"><span class="play">▶</span><span class="dur">${fm(x.vid.e-x.vid.s)}</span></div>`:''}
+    <div class="pf">${foot(x)}</div></article>`);}).join(''):'<p class="empty">'+$t('noPosts')+'</p>';
   R.querySelector('#pub').hidden=!canPost();
 }
 function updPost(x){const el=R.querySelector(`[data-post="${x.id}"] .pf`);if(el)el.innerHTML=foot(x)}
@@ -226,10 +233,10 @@ function closeSheet(){open=null;R.querySelector('#sheet').classList.remove('on')
 function renderSheet(){
   const x=find(open);if(!x)return closeSheet();const me=user();
   R.querySelector('#sav').textContent=me?me.name[0]:'?';
-  R.querySelector('#sin').placeholder=me?'Adicione um comentário...':'Entre para comentar';
+  R.querySelector('#sin').placeholder=me?$t('addCmt'):$t('loginToCmt');
   R.querySelector('#sin').disabled=!me;
   R.querySelector('#slist').innerHTML=x.cm.length?x.cm.map(c=>`<div class="cmt"><span class="av">${avh(c.by)}</span><div class="ct"><b>${esc(c.by)}</b>${papel(c.by)?bdg(c.by):c.adm?'<span class="badge">ADM</span>':''} ${esc(c.txt)}<small>${rel(c.t)}</small></div>
-    <div class="ca"><button class="ic ${liked(c)?'on':''}" data-cl="${x.id}.${c.id}" aria-label="Curtir comentário">${HEART}</button><span class="n">${c.likes.length||''}</span>${me&&(me.isAdmin||c.by===me.name)?`<button class="x" data-cd="${x.id}.${c.id}" aria-label="Apagar comentário">×</button>`:''}</div></div>`).join(''):'<p class="empty">Ainda não há comentários. Seja o primeiro!</p>';
+    <div class="ca"><button class="ic ${liked(c)?'on':''}" data-cl="${x.id}.${c.id}" aria-label="${$t('likeCmt')}">${HEART}</button><span class="n">${c.likes.length||''}</span>${me&&(me.isAdmin||c.by===me.name)?`<button class="x" data-cd="${x.id}.${c.id}" aria-label="${$t('delCmt')}">×</button>`:''}</div></div>`).join(''):'<p class="empty">'+$t('noCmts')+'</p>';
 }
 async function sendC(){
   const inp=R.querySelector('#sin'),v=inp.value.trim();if(!v||!need())return;inp.value='';
@@ -250,7 +257,7 @@ function bindOverlay(){
       else{v.classList.add('full');t.textContent='✕';if(v.requestFullscreen)v.requestFullscreen().catch(()=>{})}return}
     const vd=e.target.closest('.vid');
     if(vd&&!vd.classList.contains('on')){const q=find(vd.dataset.v).vid;vd.classList.add('on');
-      vd.innerHTML=`<video controls controlsList="nofullscreen" autoplay playsinline src="${esc(q.url)}#t=${q.s},${q.e}" data-s="${q.s}" data-e="${q.e}"></video><button class="fs" type="button" aria-label="Tela cheia">⛶</button>`;
+      vd.innerHTML=`<video controls controlsList="nofullscreen" autoplay playsinline src="${esc(q.url)}#t=${q.s},${q.e}" data-s="${q.s}" data-e="${q.e}"></video><button class="fs" type="button" aria-label="${$t('fullscreen')}">⛶</button>`;
       vd.firstChild.play().catch(()=>{});return}
     if(t.id==='back')return play(0);
     if(t.id==='pub')return cfg.onPublish?cfg.onPublish():openPub();
@@ -391,12 +398,20 @@ async function openCom(btn){
   if(busy||p===1)return;
   const b=btn.getBoundingClientRect();origin={x:b.left+b.width/2,y:b.top+b.height/2};
   if(siteEl){const r=siteEl.getBoundingClientRect();siteOff={x:-r.left,y:-r.top};siteEl.style.willChange='transform,opacity';siteEl.style.clipPath=`inset(${Math.max(0,-r.top)}px 0 ${Math.max(0,r.height+r.top-H)}px 0)`}
-  R.querySelector('#feed').innerHTML='<p class="empty">Carregando...</p>';
+  R.querySelector('#feed').innerHTML='<p class="empty">'+$t('loading')+'</p>';
   play(1);
-  const l=await safe(()=>api.list());if(l){posts=l;if(p>=1||!busy)renderFeed(true);refreshLists()}
+  const l=await safe(()=>api.list());if(l){posts=l;loaded=true;if(p>=1||!busy)renderFeed(true);refreshLists()}
 }
 
 /* ---------- Início ---------- */
+function shellText(){
+  if(!R)return;const q=x=>R.querySelector(x);
+  q('#back').setAttribute('aria-label',$t('backSite'));q('#back .hm').textContent=' '+$t('backSite');
+  q('.ch h1').textContent=$t('community');q('#pub').textContent=$t('publishPlus');
+  q('#sheet').setAttribute('aria-label',$t('comments'));q('#sheet .sh b').textContent=$t('comments');
+  q('#sx').setAttribute('aria-label',$t('close'));q('#ssend').textContent=$t('publish');
+  if(!q('#sheet').classList.contains('on'))q('#sin').placeholder=$t('addCmt');
+}
 function init(o){
   cfg=Object.assign({site:null,openButton:null,user:()=>null,onPublish:null,maxClip:90,api:null,loginMessage:'Entre com sua conta para participar'},o||{});
   api=cfg.api||localApi();small=innerWidth<700;
@@ -412,6 +427,8 @@ function init(o){
     <div id="pubm" role="dialog" aria-modal="true" aria-label="Nova publicação"><div class="sbk"></div><div class="pm"><div class="sh"><b>Painel · Comunidade</b><button id="px" aria-label="Fechar">×</button></div><div id="pbody"></div></div></div>
     <div id="toast" role="status"></div></div>`;
   document.body.appendChild(host);
+  shellText();
+  new MutationObserver(()=>{shellText();if(loaded)renderFeed();if(open!=null)renderSheet()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482500';
   document.body.appendChild(cv);ctx=cv.getContext('2d');
   siteEl=cfg.site?document.querySelector(cfg.site):null;
