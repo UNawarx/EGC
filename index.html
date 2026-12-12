@@ -239,6 +239,30 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 #adm .msg.err{background:rgba(255,107,107,.12);color:#FF9A9A}
 #adm .msg.pl{background:none;padding:6px 0;color:var(--tx2)}
 #adm .com{display:block}
+#adm .bar{overflow-x:auto;scrollbar-width:none}
+#adm .bar::-webkit-scrollbar{display:none}
+#adm .bar button{flex:0 0 auto;min-width:62px;padding:0 8px}
+#adm .bar button.reg{min-width:0;padding:0 20px;background:#F2B90C;color:#0B0A0F;font-weight:700;white-space:nowrap;border-radius:0;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#adm .bar button.reg.on{background:#FFE066;box-shadow:inset 0 -4px 0 #0B0A0F}
+#fv{position:fixed;inset:0;z-index:118;display:none;flex-direction:column;background:#07060A;color:var(--tx)}
+#fv.on{display:flex}
+#fv .fvh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 14px;border-bottom:1px solid var(--line)}
+#fv h2{margin:0;font:700 28px/1.2 Oxanium,sans-serif;color:var(--tx3)}
+#fv h2::after{display:none}
+#fv .fvc{background:rgba(242,185,12,.16);color:var(--gold);border-radius:999px;padding:2px 12px;font:700 14px Oxanium,sans-serif}
+#fv .fvs{flex:1;min-width:180px;max-width:420px;margin-left:auto;padding:10px 14px;background:#0E0C12;border:1px solid var(--line);border-radius:999px;color:var(--tx3);font:16px Barlow,system-ui,sans-serif}
+#fv .fvx{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--tx);font-size:24px;line-height:1;cursor:pointer}
+#fv .fvb{flex:1;min-height:0;overflow-y:auto;padding:20px 20px calc(40px + env(safe-area-inset-bottom,0px))}
+#fv .fvg{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));max-width:1400px;margin:0 auto}
+#fv .fvpl{display:inline-block;margin:0 0 10px;padding:2px 12px;border:1px solid currentColor;border-radius:999px;font-weight:700;font-size:14px}
+#fv .card p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px}
+#fv .fvimg{display:block;margin:0 0 12px}
+#fv .fvimg img{display:block;width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:12px}
+#fv .fvf{color:var(--tx2);font-size:13px}
+#fv .fvp{color:var(--tx2);text-align:center;padding:40px 0}
+nav a#nav-fichas{position:sticky;right:0;background:var(--gold);color:#0B0A0F;font-weight:700;padding:0 16px;box-shadow:-10px 0 12px #08070B}
+nav a#nav-fichas:hover{background:#FFD95A;color:#0B0A0F}
+#adm .it a.pv{flex:none;display:block}#adm .it a.pv img{display:block;width:48px;height:48px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .pub-list{margin-top:18px}
 .pub-list .it{padding:12px 14px;margin:8px 0;border:1px solid var(--line);background:var(--bg2)}
 .pub-list .it b{color:var(--gold)}
@@ -368,7 +392,7 @@ h2::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac
 <header>
 <a class="br" href="#top">EGC</a>
 <nav>
-<a href="#entrar" data-t="n_join">Entrar</a><a href="#regras" data-t="n_rules">Regras</a><a href="#hierarquia" data-t="n_hier">Hierarquia</a><a href="#progressao" data-t="n_prog">Progressão</a><a href="#membros" data-t="n_mem">Membros</a><a href="#guerras" data-t="n_war">Guerras</a><a href="#confrontos" data-t="n_match">Confrontos</a><a href="#aliancas" data-t="n_ally">Alianças</a><a href="#nomes" data-t="n_names">Nomes</a><a href="#" id="nav-comunidade">Comunidade</a>
+<a href="#entrar" data-t="n_join">Entrar</a><a href="#regras" data-t="n_rules">Regras</a><a href="#hierarquia" data-t="n_hier">Hierarquia</a><a href="#progressao" data-t="n_prog">Progressão</a><a href="#membros" data-t="n_mem">Membros</a><a href="#guerras" data-t="n_war">Guerras</a><a href="#confrontos" data-t="n_match">Confrontos</a><a href="#aliancas" data-t="n_ally">Alianças</a><a href="#nomes" data-t="n_names">Nomes</a><a href="#" id="nav-comunidade">Comunidade</a><a href="#" id="nav-fichas" style="display:none">Fichas</a>
 </nav>
 <button type="button" class="adm-btn" id="admbtn">Painel</button><button type="button" class="dcl" id="dcl" aria-label="Entrar com Discord"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg><span class="t">Entrar com Discord</span></button>
 <button type="button" class="lg" id="lg" role="switch" aria-checked="false" aria-label="Idioma: português. Clique para mudar para inglês"><span class="kb"></span><span class="fl"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#009C3B"/><path d="M12 2.2 21.3 8 12 13.8 2.7 8z" fill="#FFDF00"/><circle cx="12" cy="8" r="3.2" fill="#002776"/></svg></span><span class="fl"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect y="0.00" width="24" height="1.23" fill="#B22234"/><rect y="2.46" width="24" height="1.23" fill="#B22234"/><rect y="4.92" width="24" height="1.23" fill="#B22234"/><rect y="7.38" width="24" height="1.23" fill="#B22234"/><rect y="9.85" width="24" height="1.23" fill="#B22234"/><rect y="12.31" width="24" height="1.23" fill="#B22234"/><rect y="14.77" width="24" height="1.23" fill="#B22234"/><rect width="10.2" height="8.62" fill="#3C3B6E"/><circle cx="1.6" cy="1.3" r=".45" fill="#fff"/><circle cx="3.9" cy="1.3" r=".45" fill="#fff"/><circle cx="6.2" cy="1.3" r=".45" fill="#fff"/><circle cx="8.5" cy="1.3" r=".45" fill="#fff"/><circle cx="1.6" cy="3.7" r=".45" fill="#fff"/><circle cx="3.9" cy="3.7" r=".45" fill="#fff"/><circle cx="6.2" cy="3.7" r=".45" fill="#fff"/><circle cx="8.5" cy="3.7" r=".45" fill="#fff"/><circle cx="1.6" cy="6.1" r=".45" fill="#fff"/><circle cx="3.9" cy="6.1" r=".45" fill="#fff"/><circle cx="6.2" cy="6.1" r=".45" fill="#fff"/><circle cx="8.5" cy="6.1" r=".45" fill="#fff"/></svg></span></button>
@@ -4580,6 +4604,7 @@ three/build/three.module.js:
 (()=>{
 const CID="1580432231413842072",REDIR="https://unawarx.github.io/EGC/",GID="1505887484041625640",INV="https://discord.gg/2FCRpDzbN";
 const WH="https://discord.com/api/webhooks/1580633848742674432/ZMuQ13SgsBIAz0f5T_COyudHnr18MHaQ9XjZxSOiJE7J2O158TDg7M0htd2sE-SQS6ty";
+const WH_FICHAS="https://discord.com/api/webhooks/1581130662776148039/6lmNdLzSuE27d1PxlRgVSYgju-n-Qzzh74--sx5eev0GXOVDZwCogf-vBTIYBCx4mWtE";/* webhook do canal do Discord onde ficam as fichas de punição */
 const KEY="egc-discord-user",SK="egc-discord-state",SENT="egc-ficha-";
 const SBURL="https://mjrwdpbsjyweroarnfuf.supabase.co",SBKEY="sb_publishable_SeH_zacAYUoFe225jgxNqw_Q2JdgwyN";
 const sb=window.supabase.createClient(SBURL,SBKEY);window.egcSb=sb;
@@ -4681,7 +4706,7 @@ const t=T[L()],p=el("div","jmp");
 const im=el("img");im.src=avatar(user);im.alt="";
 p.append(im,el("b",null,nameOf(user)));
 const o=el("button","jmo",t.out);o.type="button";
-o.onclick=()=>{user=null;isAdmin=false;admbtn.classList.remove("on");try{localStorage.removeItem(KEY)}catch(e){}sb.auth.signOut();draw();close()};
+o.onclick=()=>{user=null;isAdmin=false;admbtn.classList.remove("on");hideNavF();try{localStorage.removeItem(KEY)}catch(e){}sb.auth.signOut();draw();close()};
 p.append(o);return p;
 }
 function codeBox(code){
@@ -4834,7 +4859,7 @@ anim=1;draw();lockUI("load");window.scrollTo(0,0);
 setTimeout(()=>{anim=0;lockUI("ok");setTimeout(open,1000)},1500);
 }else draw();
 }else{
-isAdmin=false;admbtn.classList.remove("on");
+isAdmin=false;admbtn.classList.remove("on");hideNavF();
 }
 });
 
@@ -4849,10 +4874,12 @@ guerras:{nome:"Guerras",rot:"Guerras",ico:'<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>
 confrontos:{nome:"Confrontos",rot:"Placares",ico:'<path d="M4 20L20 4M14 4h6v6M4 4l6 6"/>',desc:"Resultados dos duelos da EGC (aparecem na seção Confrontos)",add:"Adicionar confronto",campos:[["adversario","Clã adversário","input"],["egc","Pontos da EGC","number"],["adversario_pts","Pontos do adversário","number"],["resultado","Resultado","select",[["vitoria","EGC venceu"],["empate","Empate"],["derrota","EGC perdeu"]]],["nota","Observação (opcional)","input"]],mostra:r=>["EGC "+r.egc+" × "+r.adversario_pts+" "+r.adversario,({vitoria:"EGC venceu",empate:"Empate",derrota:"EGC perdeu"})[r.resultado]||""],av:r=>String(r.adversario||"?").trim().slice(0,4).toUpperCase()},
 membro_mes:{nome:"Membro do mês",rot:"Mês",ico:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',desc:"Escolha o membro do mês e preencha as especificações",add:"Coroar membro do mês",campos:[["membro","Membro (todos os membros do clã)","select",()=>(window.egcMembros?window.egcMembros():[]).map(n=>[n,n])],["mes","Mês (ex.: Dezembro 2026)","input"],["nota","Nota","select",[["5","5 ⭐"],["4","4 ⭐"],["3","3 ⭐"],["2","2 ⭐"],["1","1 ⭐"]]],["motivo","Por que merece?","textarea"],["guerras","Guerras no mês","number"],["treinos","Treinos no mês","number"]],mostra:r=>[({wolf:"Wolf",patrick:"Patrick",trug:"Trug"})[r.membro]||r.membro,(r.mes||"")+(r.motivo?" — "+r.motivo:"")],av:r=>String(r.membro||"?").slice(0,1).toUpperCase()},
 treinos:{nome:"Treinos",rot:"Treinos",ico:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',desc:"Treinos marcados para os membros",add:"Adicionar treino",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")],av:r=>admIni(r.titulo)},
-top10:{nome:"Top 10 semanal",rot:"Top 10",ico:'<path d="M5 20V12M12 20V5M19 20v-9"/>',desc:"Os melhores da semana no clã",add:"Adicionar ao top 10",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data do domingo; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")],av:r=>"#"+r.posicao,tit:r=>r.jogador}
+top10:{nome:"Top 10 semanal",rot:"Top 10",ico:'<path d="M5 20V12M12 20V5M19 20v-9"/>',desc:"Os melhores da semana no clã",add:"Adicionar ao top 10",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data do domingo; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")],av:r=>"#"+r.posicao,tit:r=>r.jogador},
+fichas:{nome:"Registro de fichas",rot:"Registro de fichas",ico:'<path d="M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6"/>',desc:"Registro interno de punições. Só administradores veem esta aba.",add:"Registrar ficha de usuário",campos:[["usuario","Usuário punido","input"],["motivo","Motivo","textarea"],["punicao","Punição","select",[["Advertência","Advertência"],["Mute de 1 hora","Mute de 1 hora"],["Castigo de 6 horas","Castigo de 6 horas"],["Mute de 24 horas","Mute de 24 horas"],["Expulsão","Expulsão"],["Ban de 7 dias","Ban de 7 dias"],["Ban permanente","Ban permanente"]]],["prova","Prova (foto)","file"]],mostra:r=>[r.usuario,r.punicao+" — "+r.motivo],av:r=>admIni(r.usuario),pill:r=>r.punicao,extra:r=>[r.motivo,"por "+(r.registrado_por||"?"),r.criado_em?new Date(r.criado_em).toLocaleDateString("pt-BR"):""].filter(Boolean).join(" · "),thumb:r=>r.prova,tit:r=>r.usuario}
 };
 const ADMCOM={nome:"Comunidade",rot:"Comunidade",ico:'<path d="M20 12a7 7 0 0 1-10.3 6.2L4 19.5l1.4-4.3A7 7 0 1 1 20 12z"/>',desc:"Publicações e comentários da comunidade"};
-const ADMALL=Object.assign({},TABS,{comunidade:ADMCOM});
+const {fichas:_fch,...TABS_SEM}=TABS;
+const ADMALL=Object.assign({},TABS_SEM,{comunidade:ADMCOM,fichas:_fch});
 let aTab="premios",admTok=0;
 const mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 const abox=mk("div","box");
@@ -4875,7 +4902,28 @@ try{
 const {data}=await sb.rpc("sou_admin");
 isAdmin=data===true;
 }catch(e){isAdmin=false}
-admbtn.classList.toggle("on",isAdmin);
+admbtn.classList.toggle("on",isAdmin);{const nf=document.getElementById("nav-fichas");if(nf)nf.style.display=isAdmin?"":"none"}
+}
+async function admUpload(file){
+const bmp=await createImageBitmap(file);
+const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();
+const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85));
+if(!blob)throw new Error("imagem inválida");
+const nome=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))+".jpg";
+const {error}=await sb.storage.from("provas").upload(nome,blob,{contentType:"image/jpeg"});
+if(error)throw error;
+return sb.storage.from("provas").getPublicUrl(nome).data.publicUrl;
+}
+function fichaDiscord(r){
+if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(WH_FICHAS))return Promise.reject(new Error("webhook não configurado"));
+const cut=(x,n)=>String(x==null?"":x).slice(0,n)||"—";
+const e={title:"🚨 Ficha de punição"+(r.id?" #"+r.id:""),color:0xF23A41,
+fields:[{name:"Usuário",value:cut(r.usuario,1000),inline:true},{name:"Punição",value:cut(r.punicao,1000),inline:true},{name:"Registrado por",value:cut(r.registrado_por,1000),inline:true},{name:"Motivo",value:cut(r.motivo,1000)}],
+footer:{text:"Registro interno da administração EGC"},timestamp:new Date().toISOString()};
+if(r.prova)e.image={url:r.prova};
+return fetch(WH_FICHAS,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Fichas EGC",allowed_mentions:{parse:[]},embeds:[e]})}).then(x=>{if(!x.ok)throw new Error("Discord "+x.status)});
 }
 function admOpenForm(row0){
 const cfg=TABS[aTab];if(!cfg)return;
@@ -4886,9 +4934,9 @@ cfg.campos.forEach(c=>{
 const lb=document.createElement("label");lb.textContent=c[1];
 const el=document.createElement(c[2]==="textarea"?"textarea":(c[2]==="select"?"select":"input"));
 if(c[2]==="select")(typeof c[3]==="function"?c[3]():(c[3]||[])).forEach(o=>{const op=document.createElement("option");op.value=o[0];op.textContent=o[1];el.append(op)});
-else if(c[2]!=="textarea"&&c[2]!=="input")el.type=c[2];
+else if(c[2]==="file"){el.type="file";el.accept="image/*";if(!row0)el.required=true}else if(c[2]!=="textarea"&&c[2]!=="input")el.type=c[2];
 if(c[2]==="number"){if(c[0]==="posicao"){el.min=1;el.max=10;el.required=true}else el.min=0}
-if(row0&&row0[c[0]]!=null){let v=row0[c[0]];if(c[2]==="datetime-local"){const d=new Date(v);v=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}else if(c[2]==="date")v=String(v).slice(0,10);if(c[2]==="select"&&![...el.options].some(o=>o.value===String(v))){const op=document.createElement("option");op.value=v;op.textContent=({wolf:"WOLFZZ",patrick:"Staff Patrick",trug:"trug"})[v]||v;el.append(op)}el.value=v}
+if(row0&&row0[c[0]]!=null&&c[2]!=="file"){let v=row0[c[0]];if(c[2]==="datetime-local"){const d=new Date(v);v=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}else if(c[2]==="date")v=String(v).slice(0,10);if(c[2]==="select"&&![...el.options].some(o=>o.value===String(v))){const op=document.createElement("option");op.value=v;op.textContent=({wolf:"WOLFZZ",patrick:"Staff Patrick",trug:"trug"})[v]||v;el.append(op)}el.value=v}
 el.name=c[0];form.append(lb,el);
 });
 const m=mk("p","msg");m.hidden=true;form.append(m);
@@ -4899,16 +4947,23 @@ bt.append(cn,sv);form.append(bt);
 form.onsubmit=async ev=>{
 ev.preventDefault();sv.disabled=true;m.hidden=true;
 const row={};
+let up=null;const fc=cfg.campos.find(c=>c[2]==="file");
+if(fc){const f=form.elements[fc[0]].files[0];if(f){try{up=await admUpload(f)}catch(e){sv.disabled=false;m.className="msg err";m.textContent="Falha ao enviar a foto: "+(e.message||e);m.hidden=false;return}}}
 cfg.campos.forEach(c=>{
+if(c[2]==="file"){if(up)row[c[0]]=up;return}
 let v=(form.elements[c[0]].value||"").trim();
 if(v==="")v=null;
 if(c[2]==="datetime-local"&&v)v=new Date(v).toISOString();
 if(c[2]==="number"&&v!==null)v=Number(v);
 if(v!==null||row0)row[c[0]]=v;
 });
-const {error}=row0?await sb.from(aTab).update(row).eq("id",row0.id):await sb.from(aTab).insert(row);
+if(aTab==="fichas"&&!row0){const u0=window.egcUser&&window.egcUser();row.registrado_por=(u0&&u0.name)||null}
+const novaFicha=aTab==="fichas"&&!row0;
+const {data:saved,error}=row0?await sb.from(aTab).update(row).eq("id",row0.id):(novaFicha?await sb.from(aTab).insert(row).select("id").single():await sb.from(aTab).insert(row));
 if(error){sv.disabled=false;m.className="msg err";m.textContent=error.code==="23505"?"Já existe um membro do mês. Edite o atual (lápis).":"Não foi possível salvar: "+error.message;m.hidden=false;return}
-ash.classList.remove("on");loadPublic();aRender("Salvo!");
+let aviso="Salvo!",aviso_err=false;
+if(novaFicha){try{await fichaDiscord(Object.assign({},row,{id:saved&&saved.id}));aviso="Ficha registrada e enviada ao Discord!"}catch(e){aviso="Ficha salva no site, mas NÃO foi enviada ao Discord ("+(e.message||e)+").";aviso_err=true}}
+ash.classList.remove("on");loadPublic();aRender(aviso,aviso_err);
 };
 ash.append(form);ash.classList.add("on");
 }
@@ -4923,11 +4978,12 @@ const u=window.egcUser&&window.egcUser(),nm=(u&&u.name)||"Administrador";
 ahIn.textContent=String(nm).trim().charAt(0).toUpperCase()||"A";ahS.textContent=nm+" · ADM";
 abar.textContent="";
 Object.keys(ADMALL).forEach(k=>{
-const b=mk("button",k===aTab?"on":"");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",k===aTab?"true":"false");
+const b=mk("button",(k===aTab?"on":"")+(k==="fichas"?" reg":""));b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",k===aTab?"true":"false");
 b.innerHTML=admSvg(ADMALL[k].ico);b.append(ADMALL[k].rot);
 b.onclick=()=>{if(k===aTab)return;aTab=k;ash.classList.remove("on");aRender()};
 abar.append(b);
 });
+{const on=abar.querySelector(".on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
 afab.style.display=aTab==="comunidade"?"none":"";
 if(cfg.add)afab.setAttribute("aria-label",cfg.add);
 amn.textContent="";amn.scrollTop=0;
@@ -4965,10 +5021,54 @@ if(error){aRender("Não foi possível apagar: "+error.message,true);return}
 loadPublic();aRender("Apagado.");
 };
 const ed=mk("button","ed");ed.type="button";ed.setAttribute("aria-label","Editar");ed.innerHTML=admSvg('<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>');ed.onclick=()=>admOpenForm(r);
-it.append(rg,tx,ed,x);amn.append(it);
+if(cfg.thumb&&cfg.thumb(r)){const a=document.createElement("a");a.className="pv";a.href=cfg.thumb(r);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","Ver prova");const im=document.createElement("img");im.src=cfg.thumb(r);im.alt="Prova";im.loading="lazy";a.append(im);it.append(rg,tx,a,ed,x)}else it.append(rg,tx,ed,x);
+amn.append(it);
 });
 }
 admbtn.onclick=()=>{if(!isAdmin)return;adm.classList.add("on");document.documentElement.style.overflow="hidden";aRender()};
+
+/* ---------- aba Fichas (barra de cima do site, só adm) ---------- */
+function hideNavF(){const nf=document.getElementById("nav-fichas");if(nf)nf.style.display="none"}
+const navF=document.getElementById("nav-fichas");
+const fv=document.createElement("div");fv.id="fv";fv.setAttribute("role","dialog");fv.setAttribute("aria-modal","true");fv.setAttribute("aria-label","Fichas de punição");
+fv.innerHTML='<div class="fvh"><h2>Fichas</h2><span class="fvc" hidden></span><input class="fvs" type="search" placeholder="Buscar usuário, motivo ou punição" aria-label="Buscar"><button type="button" class="fvx" aria-label="Fechar">×</button></div><div class="fvb"></div>';
+document.body.append(fv);
+const fvb=fv.querySelector(".fvb"),fvc=fv.querySelector(".fvc"),fvs=fv.querySelector(".fvs");
+let fvData=[];
+const fvClose=()=>{fv.classList.remove("on");document.documentElement.style.overflow=""};
+fv.querySelector(".fvx").onclick=fvClose;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&fv.classList.contains("on"))fvClose()});
+const PCOR={"Advertência":"#3DD16B","Mute de 1 hora":"#F2D40C","Castigo de 6 horas":"#F28A1C","Mute de 24 horas":"#3D8BFF","Expulsão":"#A66BFF","Ban de 7 dias":"#F23A41","Ban permanente":"#8A8794"};
+function fvMsg(t){fvb.textContent="";const p=document.createElement("p");p.className="fvp";p.textContent=t;fvb.append(p)}
+function fvDraw(){
+const q=fvs.value.trim().toLowerCase();
+const rows=fvData.filter(r=>!q||[r.usuario,r.motivo,r.punicao,r.registrado_por].join(" ").toLowerCase().includes(q));
+fvc.textContent=fvData.length;fvc.hidden=!fvData.length;
+if(!rows.length){fvMsg(fvData.length?"Nenhuma ficha encontrada.":"Nenhuma ficha registrada ainda.");return}
+fvb.textContent="";
+const g=document.createElement("div");g.className="g fvg";
+rows.forEach(r=>{
+const c=document.createElement("div");c.className="card";
+const n=document.createElement("span");n.className="num";n.textContent="#"+r.id;
+const h=document.createElement("h3");h.textContent=r.usuario;
+const pl=document.createElement("span");pl.className="fvpl";pl.textContent=r.punicao;const cor=PCOR[r.punicao];if(cor){pl.style.color=cor}
+const m=document.createElement("p");m.textContent=r.motivo;
+c.append(n,h,pl,m);
+if(r.prova){const a=document.createElement("a");a.href=r.prova;a.target="_blank";a.rel="noopener noreferrer";a.className="fvimg";const im=document.createElement("img");im.src=r.prova;im.alt="Prova de "+r.usuario;im.loading="lazy";a.append(im);c.append(a)}
+const f=document.createElement("small");f.className="fvf";f.textContent="Registrado por "+(r.registrado_por||"?")+" · "+(r.criado_em?new Date(r.criado_em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"");
+c.append(f);g.append(c)});
+fvb.append(g);
+}
+async function fvOpen(){
+if(!isAdmin)return;
+fv.classList.add("on");document.documentElement.style.overflow="hidden";
+fvMsg("Carregando…");
+const {data,error}=await sb.from("fichas").select("*").order("id",{ascending:false});
+if(error){fvMsg("Não foi possível carregar as fichas.");return}
+fvData=data||[];fvDraw();
+}
+fvs.addEventListener("input",fvDraw);
+if(navF)navF.addEventListener("click",e=>{e.preventDefault();fvOpen()});
 
 /* ---------- listas públicas (qualquer visitante vê) ---------- */
 async function loadPublic(){
