@@ -358,7 +358,8 @@ h2::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac
 .mm-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.mm-c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 18px;min-width:104px;border:1px solid var(--line);border-radius:22px;opacity:.6}
 .mm-c.win{opacity:1;border-color:var(--gold);background:linear-gradient(135deg,#251d08,#17130A);box-shadow:0 0 22px rgba(242,185,12,.2)}
 .mm-av{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#1A1507;color:var(--gold);font-weight:700;font-size:26px;border:2px solid var(--line)}.mm-c.win .mm-av{border-color:var(--gold)}.mm-av img{width:100%;height:100%;object-fit:cover}
-.mm-c small{color:var(--gold);font-weight:700}.mm-sp{max-width:520px;margin:18px auto 0;padding:14px 18px;border:1px solid var(--line);border-radius:18px}.mm-sp p{margin:6px 0;overflow-wrap:anywhere}
+.mm-c small{color:var(--gold);font-weight:700}.mm-one .mm-av{width:96px;height:96px;font-size:34px}.mm-one{min-width:160px}
+.mm-sp{max-width:520px;margin:18px auto 0;padding:14px 18px;border:1px solid var(--line);border-radius:18px}.mm-sp p{margin:6px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -608,20 +609,18 @@ const en=LG==="en",d=S[LG];
 MT=rows.map(x=>({o:x.adversario,s:[x.egc,x.adversario_pts],w:x.resultado==="empate"?"d":x.resultado==="derrota"?"l":"t",n:x.nota?[x.nota,x.nota]:undefined}));
 put("#bk",MT,m=>bracket(m,d,en));
 };
+window.egcMembros=()=>{const s=new Set(["WOLFZZ","Staff Patrick"]);(M||[]).forEach(n=>s.add(n));return [...s].sort((a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"}))};
 window.__setMes=function(r){window.__mesRow=r||null;window.__addMes()};
 window.__addMes=function(){
 const box=$("#pub-mes");if(!box)return;box.textContent="";
 const r=window.__mesRow;
 if(!r){const p=document.createElement("p");p.className="lead";p.textContent="O membro do mês será anunciado em breve.";box.append(p);return}
-const N=[["wolf","WOLFZZ","Wolf"],["patrick","Staff Patrick","Patrick"],["trug","trug","Trug"]];
-const row=document.createElement("div");row.className="mm-row";
-N.forEach(n=>{
-const c=document.createElement("div");c.className="mm-c"+(n[0]===r.membro?" win":"");
-const a=document.createElement("span");a.className="mm-av";const u=pic(n[1]);
-if(u){const im=document.createElement("img");im.src=u;im.alt="";im.referrerPolicy="no-referrer";a.append(im)}else a.textContent=n[2][0];
-const b=document.createElement("b");b.textContent=n[2];c.append(a,b);
-if(n[0]===r.membro){const t=document.createElement("small");t.textContent="👑 Membro do mês";c.append(t)}
-row.append(c)});
+const LEG={wolf:"WOLFZZ",patrick:"Staff Patrick",trug:"trug"},nm=LEG[r.membro]||r.membro;
+const c=document.createElement("div");c.className="mm-c win mm-one";
+const a=document.createElement("span");a.className="mm-av";const u=window.egcPic(nm);
+if(u){const im=document.createElement("img");im.src=u;im.alt="";im.referrerPolicy="no-referrer";a.append(im)}else a.textContent=String(nm).replace(/^staff\s+/i,"").charAt(0).toUpperCase();
+const b=document.createElement("b");b.textContent=nm;const t=document.createElement("small");t.textContent="👑 Membro do mês";c.append(a,b,t);
+const row=document.createElement("div");row.className="mm-row";row.append(c);
 const sp=document.createElement("div");sp.className="mm-sp";
 const add=(k,v)=>{if(v===null||v===undefined||v==="")return;const e=document.createElement("p"),s=document.createElement("b");s.textContent=k+" ";e.append(s,document.createTextNode(v));sp.append(e)};
 add("📅 Mês:",r.mes);add("⭐ Nota:",r.nota?r.nota+"/5":"");add("🎯 Motivo:",r.motivo);add("⚔️ Guerras:",r.guerras);add("🏋️ Treinos:",r.treinos);
@@ -4848,7 +4847,7 @@ const TABS={
 premios:{nome:"Prêmios",rot:"Prêmios",ico:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>',desc:"Prêmios e cotas definidos pela administração",add:"Adicionar prêmio",campos:[["titulo","Título","input"],["cota","Cota","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.cota?"Cota: "+r.cota:"")+(r.descricao?" — "+r.descricao:"")],av:r=>admIni(r.titulo)},
 guerras:{nome:"Guerras",rot:"Guerras",ico:'<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>',desc:"Clãs em guerra com a EGC",add:"Adicionar guerra",campos:[["adversario","Clã adversário","input"],["status","Situação","input"],["placar","Placar","input"],["data_declaracao","Data da declaração","date"],["observacao","Observação","textarea"]],mostra:r=>[r.adversario,(r.status||"")+(r.placar?" — "+r.placar:"")],av:r=>String(r.adversario||"?").trim().slice(0,4).toUpperCase(),pill:r=>r.status||"Em guerra",extra:r=>[r.placar,admDt(r.data_declaracao)].filter(Boolean).join(" · ")},
 confrontos:{nome:"Confrontos",rot:"Placares",ico:'<path d="M4 20L20 4M14 4h6v6M4 4l6 6"/>',desc:"Resultados dos duelos da EGC (aparecem na seção Confrontos)",add:"Adicionar confronto",campos:[["adversario","Clã adversário","input"],["egc","Pontos da EGC","number"],["adversario_pts","Pontos do adversário","number"],["resultado","Resultado","select",[["vitoria","EGC venceu"],["empate","Empate"],["derrota","EGC perdeu"]]],["nota","Observação (opcional)","input"]],mostra:r=>["EGC "+r.egc+" × "+r.adversario_pts+" "+r.adversario,({vitoria:"EGC venceu",empate:"Empate",derrota:"EGC perdeu"})[r.resultado]||""],av:r=>String(r.adversario||"?").trim().slice(0,4).toUpperCase()},
-membro_mes:{nome:"Membro do mês",rot:"Mês",ico:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',desc:"Escolha o membro do mês e preencha as especificações",add:"Coroar membro do mês",campos:[["membro","Membro","select",[["wolf","Wolf"],["patrick","Patrick"],["trug","Trug"]]],["mes","Mês (ex.: Dezembro 2026)","input"],["nota","Nota","select",[["5","5 ⭐"],["4","4 ⭐"],["3","3 ⭐"],["2","2 ⭐"],["1","1 ⭐"]]],["motivo","Por que merece?","textarea"],["guerras","Guerras no mês","number"],["treinos","Treinos no mês","number"]],mostra:r=>[({wolf:"Wolf",patrick:"Patrick",trug:"Trug"})[r.membro]||r.membro,(r.mes||"")+(r.motivo?" — "+r.motivo:"")],av:r=>String(r.membro||"?").slice(0,1).toUpperCase()},
+membro_mes:{nome:"Membro do mês",rot:"Mês",ico:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',desc:"Escolha o membro do mês e preencha as especificações",add:"Coroar membro do mês",campos:[["membro","Membro (todos os membros do clã)","select",()=>(window.egcMembros?window.egcMembros():[]).map(n=>[n,n])],["mes","Mês (ex.: Dezembro 2026)","input"],["nota","Nota","select",[["5","5 ⭐"],["4","4 ⭐"],["3","3 ⭐"],["2","2 ⭐"],["1","1 ⭐"]]],["motivo","Por que merece?","textarea"],["guerras","Guerras no mês","number"],["treinos","Treinos no mês","number"]],mostra:r=>[({wolf:"Wolf",patrick:"Patrick",trug:"Trug"})[r.membro]||r.membro,(r.mes||"")+(r.motivo?" — "+r.motivo:"")],av:r=>String(r.membro||"?").slice(0,1).toUpperCase()},
 treinos:{nome:"Treinos",rot:"Treinos",ico:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',desc:"Treinos marcados para os membros",add:"Adicionar treino",campos:[["titulo","Título","input"],["data_hora","Data e hora","datetime-local"],["local","Local","input"],["descricao","Descrição","textarea"]],mostra:r=>[r.titulo,(r.data_hora?new Date(r.data_hora).toLocaleString("pt-BR"):"")+(r.local?" — "+r.local:"")],av:r=>admIni(r.titulo)},
 top10:{nome:"Top 10 semanal",rot:"Top 10",ico:'<path d="M5 20V12M12 20V5M19 20v-9"/>',desc:"Os melhores da semana no clã",add:"Adicionar ao top 10",campos:[["posicao","Posição (1 a 10)","number"],["jogador","Jogador","input"],["pontos","Pontos","input"],["semana","Semana (data do domingo; vazio = semana atual)","date"]],mostra:r=>["#"+r.posicao+" "+r.jogador,(r.pontos?r.pontos+" pts — ":"")+"semana de "+new Date(r.semana+"T12:00:00").toLocaleDateString("pt-BR")],av:r=>"#"+r.posicao,tit:r=>r.jogador}
 };
@@ -4886,10 +4885,10 @@ const h4=mk("h4");h4.textContent=row0?"Editar":cfg.add;form.append(h4);
 cfg.campos.forEach(c=>{
 const lb=document.createElement("label");lb.textContent=c[1];
 const el=document.createElement(c[2]==="textarea"?"textarea":(c[2]==="select"?"select":"input"));
-if(c[2]==="select")(c[3]||[]).forEach(o=>{const op=document.createElement("option");op.value=o[0];op.textContent=o[1];el.append(op)});
+if(c[2]==="select")(typeof c[3]==="function"?c[3]():(c[3]||[])).forEach(o=>{const op=document.createElement("option");op.value=o[0];op.textContent=o[1];el.append(op)});
 else if(c[2]!=="textarea"&&c[2]!=="input")el.type=c[2];
 if(c[2]==="number"){if(c[0]==="posicao"){el.min=1;el.max=10;el.required=true}else el.min=0}
-if(row0&&row0[c[0]]!=null){let v=row0[c[0]];if(c[2]==="datetime-local"){const d=new Date(v);v=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}else if(c[2]==="date")v=String(v).slice(0,10);el.value=v}
+if(row0&&row0[c[0]]!=null){let v=row0[c[0]];if(c[2]==="datetime-local"){const d=new Date(v);v=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}else if(c[2]==="date")v=String(v).slice(0,10);if(c[2]==="select"&&![...el.options].some(o=>o.value===String(v))){const op=document.createElement("option");op.value=v;op.textContent=({wolf:"WOLFZZ",patrick:"Staff Patrick",trug:"trug"})[v]||v;el.append(op)}el.value=v}
 el.name=c[0];form.append(lb,el);
 });
 const m=mk("p","msg");m.hidden=true;form.append(m);
@@ -4908,12 +4907,16 @@ if(c[2]==="number"&&v!==null)v=Number(v);
 if(v!==null||row0)row[c[0]]=v;
 });
 const {error}=row0?await sb.from(aTab).update(row).eq("id",row0.id):await sb.from(aTab).insert(row);
-if(error){sv.disabled=false;m.className="msg err";m.textContent="Não foi possível salvar: "+error.message;m.hidden=false;return}
+if(error){sv.disabled=false;m.className="msg err";m.textContent=error.code==="23505"?"Já existe um membro do mês. Edite o atual (lápis).":"Não foi possível salvar: "+error.message;m.hidden=false;return}
 ash.classList.remove("on");loadPublic();aRender("Salvo!");
 };
 ash.append(form);ash.classList.add("on");
 }
-afab.onclick=()=>{if(aTab!=="comunidade")admOpenForm()};
+afab.onclick=async()=>{
+if(aTab==="comunidade")return;
+if(aTab==="membro_mes"){const {data}=await sb.from("membro_mes").select("id").limit(1);if(data&&data.length){aRender("Já existe um membro do mês. Toque no lápis para trocar ou apague o atual antes de coroar outro.",true);return}}
+admOpenForm();
+};
 async function aRender(msg,isErr){
 const my=++admTok,cfg=ADMALL[aTab];
 const u=window.egcUser&&window.egcUser(),nm=(u&&u.name)||"Administrador";
