@@ -348,7 +348,7 @@ function composer(box){
     t.disabled=true;msg(pv?'Enviando vídeo... pode demorar':'Publicando...');
     try{
       const o={txt,image:img};if(pv){o.video=pv.file;o.start=pv.s;o.end=pv.e;o.poster=await posterBlob(pv.url,pv.s)}
-      const x=await api.create(o);posts.unshift(x);if(R)renderFeed();refreshLists();
+      const x=await api.create(o);posts.unshift(x);if(R)renderFeed();refreshLists();try{if(cfg.onPost)cfg.onPost(x)}catch(e){}
       q('#cap').value='';q('#ph').value='';q('#vbox').innerHTML='';img=null;pv=null;msg('Publicado ✓');
     }catch(err){msg(err.message||'Falha ao publicar')}finally{t.disabled=false}
   });

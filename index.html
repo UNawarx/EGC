@@ -5141,6 +5141,14 @@ EGCComunidade.init({
 site:"#egc-site",
 openButton:"#btn-comunidade",
 api:EGCComunidade.supabaseApi(window.egcSb),
+onPost:function(p){
+var WH_AVISO="https://discord.com/api/webhooks/1581198064813867058/5NdlScBA39qxRXJXmRhpMnekuHxeOpvSN5avbWapufOt1mMbXp2jW6n4QxHGfwYGhWBv";
+if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(WH_AVISO))return;
+var img=p.img||(p.vid&&p.vid.poster)||"";
+var emb={title:"Nova publicação na Comunidade EGC",url:location.origin+location.pathname,description:(p.txt||"").slice(0,300),color:0xf0b429,author:{name:p.by||"Membro"}};
+if(img&&/^https:/.test(img))emb.image={url:img};
+fetch(WH_AVISO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:"@everyone",allowed_mentions:{parse:["everyone"]},embeds:[emb]})}).catch(function(){});
+},
 user:function(){return window.egcUser&&window.egcUser()},
 loginMessage:"Entre com o Discord para participar",
 loginMessageEn:"Log in with Discord to take part"
