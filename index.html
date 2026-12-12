@@ -4787,32 +4787,7 @@ body.append(form);
 }
 }
 function send(v){
-const cut=s=>String(s).slice(0,1000);
-const fld=(n,val,inline)=>({name:n,value:cut(val),inline:!!inline});
-const payload={
-username:"Recrutamento EGC",
-allowed_mentions:{parse:[]},
-embeds:[{
-title:"📋 Nova ficha — "+pending,
-color:0xF2B90C,
-thumbnail:{url:avatar(user,256)},
-fields:[
-fld("Discord","<@"+user.id+">\n@"+user.username,true),
-fld("ID do Discord","`"+user.id+"`",true),
-fld("1. Nome/apelido",v.nome),
-fld("2. Usuário do Roblox",v.roblox,true),
-fld("4. Idade",v.idade,true),
-fld("5. Outros impérios/clãs",v.clas),
-fld("6. Por que deseja fazer parte da EGC?",v.porque),
-fld("7. Tempo ativo no Project Viltrumites",v.tempo),
-fld("8. Guerras, eventos e campeonatos",v.guerras),
-fld("9. O que pode oferecer e por que aceitá-lo",v.oferece)
-],
-footer:{text:"Ficha "+pending},
-timestamp:new Date().toISOString()
-}]
-};
-return hook("recrutamento",payload)
+return hook("recrutamento",Object.assign({code:pending},v))
 .then(r=>{if(!r.ok)throw 0});
 }
 /* ---------- login ---------- */
@@ -4921,12 +4896,7 @@ if(error)throw error;
 return sb.storage.from("provas").getPublicUrl(nome).data.publicUrl;
 }
 function fichaDiscord(r){
-const cut=(x,n)=>String(x==null?"":x).slice(0,n)||"—";
-const e={title:"🚨 Ficha de punição"+(r.id?" #"+r.id:""),color:0xF23A41,
-fields:[{name:"Usuário",value:cut(r.usuario,1000),inline:true},{name:"Punição",value:cut(r.punicao,1000),inline:true},{name:"Registrado por",value:cut(r.registrado_por,1000),inline:true},{name:"Motivo",value:cut(r.motivo,1000)}],
-footer:{text:"Registro interno da administração EGC"},timestamp:new Date().toISOString()};
-if(r.prova)e.image={url:r.prova};
-return hook("fichas",{username:"Fichas EGC",embeds:[e]}).then(x=>{if(!x.ok)throw new Error("Discord "+x.status)});
+return hook("fichas",{id:r.id,usuario:r.usuario,punicao:r.punicao,motivo:r.motivo,prova:r.prova}).then(x=>{if(!x.ok)throw new Error("Discord "+x.status)});
 }
 function admOpenForm(row0){
 const cfg=TABS[aTab];if(!cfg)return;
@@ -5141,10 +5111,8 @@ openButton:"#btn-comunidade",
 api:EGCComunidade.supabaseApi(window.egcSb),
 onPost:function(p){
 var img=p.img||(p.vid&&p.vid.poster)||"";
-var emb={title:"Nova publicação na Comunidade EGC",url:location.origin+location.pathname,description:(p.txt||"").slice(0,300),color:0xf0b429,author:{name:p.by||"Membro"}};
-if(img&&/^https:/.test(img))emb.image={url:img};
 var sb=window.egcSb;if(!sb||!sb.functions)return;
-sb.functions.invoke("discord-hook",{body:{tipo:"aviso",payload:{embeds:[emb]}}}).catch(function(){});
+sb.functions.invoke("discord-hook",{body:{tipo:"aviso",payload:{txt:(p.txt||"").slice(0,300),img:/^https:/.test(img)?img:""}}}).catch(function(){});
 },
 user:function(){return window.egcUser&&window.egcUser()},
 loginMessage:"Entre com o Discord para participar",
