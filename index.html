@@ -4607,8 +4607,7 @@ three/build/three.module.js:
 <script>
 (()=>{
 const CID="1580432231413842072",REDIR="https://unawarx.github.io/EGC/",GID="1505887484041625640",INV="https://discord.gg/2FCRpDzbN";
-const WH="https://discord.com/api/webhooks/1580633848742674432/ZMuQ13SgsBIAz0f5T_COyudHnr18MHaQ9XjZxSOiJE7J2O158TDg7M0htd2sE-SQS6ty";
-const WH_FICHAS="https://discord.com/api/webhooks/1581130662776148039/6lmNdLzSuE27d1PxlRgVSYgju-n-Qzzh74--sx5eev0GXOVDZwCogf-vBTIYBCx4mWtE";/* webhook do canal do Discord onde ficam as fichas de punição */
+const hook=(tipo,payload)=>sb.functions.invoke("discord-hook",{body:{tipo,payload}}).then(r=>{if(r.error)throw r.error;return{ok:true,status:200}});
 const KEY="egc-discord-user",SK="egc-discord-state",SENT="egc-ficha-";
 const SBURL="https://mjrwdpbsjyweroarnfuf.supabase.co",SBKEY="sb_publishable_SeH_zacAYUoFe225jgxNqw_Q2JdgwyN";
 const sb=window.supabase.createClient(SBURL,SBKEY);window.egcSb=sb;
@@ -4813,7 +4812,7 @@ footer:{text:"Ficha "+pending},
 timestamp:new Date().toISOString()
 }]
 };
-return fetch(WH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+return hook("recrutamento",payload)
 .then(r=>{if(!r.ok)throw 0});
 }
 /* ---------- login ---------- */
@@ -4922,13 +4921,12 @@ if(error)throw error;
 return sb.storage.from("provas").getPublicUrl(nome).data.publicUrl;
 }
 function fichaDiscord(r){
-if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(WH_FICHAS))return Promise.reject(new Error("webhook não configurado"));
 const cut=(x,n)=>String(x==null?"":x).slice(0,n)||"—";
 const e={title:"🚨 Ficha de punição"+(r.id?" #"+r.id:""),color:0xF23A41,
 fields:[{name:"Usuário",value:cut(r.usuario,1000),inline:true},{name:"Punição",value:cut(r.punicao,1000),inline:true},{name:"Registrado por",value:cut(r.registrado_por,1000),inline:true},{name:"Motivo",value:cut(r.motivo,1000)}],
 footer:{text:"Registro interno da administração EGC"},timestamp:new Date().toISOString()};
 if(r.prova)e.image={url:r.prova};
-return fetch(WH_FICHAS,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Fichas EGC",allowed_mentions:{parse:[]},embeds:[e]})}).then(x=>{if(!x.ok)throw new Error("Discord "+x.status)});
+return hook("fichas",{username:"Fichas EGC",embeds:[e]}).then(x=>{if(!x.ok)throw new Error("Discord "+x.status)});
 }
 function admOpenForm(row0){
 const cfg=TABS[aTab];if(!cfg)return;
@@ -5142,12 +5140,11 @@ site:"#egc-site",
 openButton:"#btn-comunidade",
 api:EGCComunidade.supabaseApi(window.egcSb),
 onPost:function(p){
-var WH_AVISO="https://discord.com/api/webhooks/1581198064813867058/5NdlScBA39qxRXJXmRhpMnekuHxeOpvSN5avbWapufOt1mMbXp2jW6n4QxHGfwYGhWBv";
-if(!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(WH_AVISO))return;
 var img=p.img||(p.vid&&p.vid.poster)||"";
 var emb={title:"Nova publicação na Comunidade EGC",url:location.origin+location.pathname,description:(p.txt||"").slice(0,300),color:0xf0b429,author:{name:p.by||"Membro"}};
 if(img&&/^https:/.test(img))emb.image={url:img};
-fetch(WH_AVISO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({embeds:[emb]})}).catch(function(){});
+var sb=window.egcSb;if(!sb||!sb.functions)return;
+sb.functions.invoke("discord-hook",{body:{tipo:"aviso",payload:{embeds:[emb]}}}).catch(function(){});
 },
 user:function(){return window.egcUser&&window.egcUser()},
 loginMessage:"Entre com o Discord para participar",
