@@ -4943,7 +4943,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.cont
 function sentCode(){try{return localStorage.getItem(SENT+user.id)}catch(e){return null}}
 function pickView(){
 if(user.member)view="member";
-else if(sentCode())view="already";
 else view="confirm";
 }
 function profile(){
@@ -4988,7 +4987,7 @@ body.append(profile());
 if(view==="member"){
 body.append(el("h3",null,t.memT),el("p",null,t.memP));
 }else if(view==="already"){
-body.append(el("h3",null,t.alT),el("p",null,t.alP),codeBox(sentCode()||""));
+body.append(el("h3",null,t.alT),el("p",null,t.alP));
 body.append(inviteRow(t));
 }else if(view==="sent"){
 body.append(el("h3",null,t.sentT),el("p",null,t.sentP),codeBox(pending));
@@ -5022,7 +5021,7 @@ ev.preventDefault();err.textContent="";
 const v={};
 for(const f of F){if(f.k==="discord")continue;v[f.k]=(form.elements[f.k].value||"").trim();if(!v[f.k]){err.textContent=t.req;form.elements[f.k].focus();return}}
 sb.disabled=true;sb.textContent=t.sending;
-send(v).then(()=>{try{localStorage.setItem(SENT+user.id,pending)}catch(e){}view="sent";render()})
+send(v).then(d=>{view=d&&d.duplicada?"already":"sent";render()})
 .catch(()=>{sb.disabled=false;sb.textContent=t.send;err.textContent=t.fail});
 };
 body.append(form);
@@ -5030,7 +5029,7 @@ body.append(form);
 }
 function send(v){
 return sb.functions.invoke("recrutar",{body:Object.assign({code:pending},v)})
-.then(r=>{if(r.error||(r.data&&r.data.error))throw 0});
+.then(r=>{if(r.error||(r.data&&r.data.error))throw 0;return r.data});
 }
 /* ---------- login ---------- */
 function login(){
