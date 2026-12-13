@@ -5029,8 +5029,8 @@ body.append(form);
 }
 }
 function send(v){
-return hook("recrutamento",Object.assign({code:pending},v))
-.then(r=>{if(!r.ok)throw 0});
+return sb.functions.invoke("recrutar",{body:Object.assign({code:pending},v)})
+.then(r=>{if(r.error||(r.data&&r.data.error))throw 0});
 }
 /* ---------- login ---------- */
 function login(){
