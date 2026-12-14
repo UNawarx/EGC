@@ -162,10 +162,10 @@ html:lang(en) .nt-l::before{content:"Time until Christmas"}
 html:lang(en) .nt-t::before{content:"Happy holidays from the EGC administration! 🎅"}
 footer [data-t=foot]::after{content:" • Edição de Natal 2026 🎄"}
 html:lang(en) footer [data-t=foot]::after{content:" • Christmas Edition 2026 🎄"}
-.nt{text-align:center;margin:-6px auto 6px}
+.nt{display:block;width:100%;max-width:960px;box-sizing:border-box;padding:0 20px;text-align:center;margin:-6px auto 6px}
 .nt-b{display:inline-block;padding:7px 18px;border:1px solid #8a2d35;border-radius:999px;background:rgba(217,38,43,.14);color:#ffd9d9;font:700 13px Oxanium,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .nt-l{margin:14px 0 12px!important;color:var(--tx2);font-size:15px}
-.nt-cd{justify-content:center;margin:0 0 18px}
+.nt-cd{display:flex;justify-content:center;flex-wrap:wrap;width:100%;margin:0 auto 18px}
 .nt.done .nt-cd,.nt.done .nt-l{display:none}
 .nt.done .nt-b::before{content:"🎅 Feliz Natal! 🎄"}
 html:lang(en) .nt.done .nt-b::before{content:"🎅 Merry Christmas! 🎄"}
@@ -5062,6 +5062,7 @@ const did=(session.user.identities||[]).find(i=>i.provider==="discord");
 const id=(did&&did.identity_data&&did.identity_data.provider_id)||md.provider_id||md.sub;
 let member=user&&user.id===id?user.member:undefined;
 if(tok){try{member=await inGuild(tok)}catch(e){}}
+if(member===true){try{const vr=await sb.functions.invoke("verificado");if(vr&&vr.data&&vr.data.verificado===false)member=false}catch(e){}}
 user={id:id,username:md.custom_claims&&md.custom_claims.global_name?md.user_name||md.name:(md.user_name||md.name||md.full_name||"discord"),global_name:md.custom_claims&&md.custom_claims.global_name||md.full_name||null,avatar:null,member:member,pic:md.avatar_url||null};
 try{localStorage.setItem(KEY,JSON.stringify(user))}catch(e){}
 return true;
