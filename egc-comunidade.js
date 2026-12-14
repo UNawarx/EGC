@@ -424,7 +424,7 @@ function render(){ctx.clearRect(0,0,W,H);let o;if(reduce())o={hO:1-p,cO:p};else 
 function resize(){const dpr=Math.min(devicePixelRatio||1,small?1.25:2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);render()}
 function play(to){
   if(busy||p===to)return;busy=true;dir=to===0;
-  if(to===1)g.__egcPause=true;
+  if(to===1){g.__egcPause=true;g.dispatchEvent(new Event('egc-pause'))}
   if(to===1)prevOverflow=document.documentElement.style.overflow,document.documentElement.style.overflow='hidden';
   const from=p,dur=reduce()?300:(small?2600:3800)*(to===0?.85:1),st=performance.now();
   (function step(now){const k=clamp((now-st)/dur);p=lerp(from,to,k);render();
