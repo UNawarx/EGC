@@ -3,38 +3,23 @@
    Independente do resto do site: carrega o three.js so na primeira vez. */
 (function () {
   "use strict";
-  var API = "https://mjrwdpbsjyweroarnfuf.supabase.co/functions/v1/skin3d?id=";
+  var API = "https://mjrwdpbsjyweroarnfuf.supabase.co/functions/v1/skin3d";
   var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
   var OBJ_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js";
   var MTL_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/MTLLoader.js";
 
-  /* nome do membro como aparece no site (so letras/numeros, minusculo) -> ID do Roblox. */
-  var IDS = {
-    "aghostzz": "334492686",
-    "anonimodbz": "2980661011",
-    "dn7": "3704833238",
-    "gds": "5461057596",
-    "impwolfzzs": "1802793033",
-    "kraeft": "9851505860",
-    "krft": "9851505860",
-    "mz": "11345493207",
-    "patricktm": "9851505860",
-    "rbnvy": "2272304441",
-    "staffpatrick": "9851505860",
-    "tiapopoficial": "11936240225",
-    "wolfzz": "1802793033",
-    "wolfzzs": "1802793033",
-    "yknitgh": "3704833238",
-    "zzerm": "1695338053"
-  };
+  /* chaves (nome so com letras/numeros, minusculo) dos membros com skin cadastrada no Supabase.
+     Os IDs do Roblox ficam so no banco; o site pede a skin pelo nome. */
+  var CHAVES = null;
   var key = function (s) {
     return String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   };
-  var idDe = function (nome) {
+  var chaveDe = function (nome) {
+    if (!CHAVES) return null;
     var k = key(nome);
-    if (IDS[k]) return IDS[k];
+    if (CHAVES[k]) return k;
     var s = k.replace(/^staff/, "");
-    return IDS[s] || null;
+    return CHAVES[s] ? s : null;
   };
 
   /* mapa de importacao: os loaders do three.js importam "three" pelo nome */
@@ -75,7 +60,7 @@
 
   function buscarSkin(id) {
     if (!cache[id]) {
-      cache[id] = fetch(API + id).then(function (r) {
+      cache[id] = fetch(API + "?nome=" + encodeURIComponent(id)).then(function (r) {
         return r.json().then(function (j) {
           if (!r.ok || !j.obj) throw new Error(j.erro || "falha");
           return j;
@@ -189,7 +174,7 @@
   function abrir(el) {
     if (atual && atual.el === el) return;
     var nome = (el.querySelector("span:last-child") || el).textContent.trim();
-    var id = idDe(nome);
+    var id = chaveDe(nome);
     if (!id) return;
     fechar();
     montar(el, nome, id);
@@ -199,15 +184,20 @@
     css();
     var sec = document.getElementById("membros");
     if (!sec) return;
+    fetch(API + "?lista=1").then(function (r) { return r.json(); }).then(function (j) {
+      CHAVES = {};
+      (j.chaves || []).forEach(function (c) { CHAVES[c] = 1; });
+      marcar();
+    }).catch(function () {});
 
     /* marca os cards que tem skin cadastrada */
-    var marcar = function () {
+    function marcar() {
       sec.querySelectorAll(".m").forEach(function (el) {
         if (el.classList.contains("sk")) return;
         var n = (el.querySelector("span:last-child") || el).textContent.trim();
-        if (idDe(n)) el.classList.add("sk");
+        if (chaveDe(n)) el.classList.add("sk");
       });
-    };
+    }
     marcar();
     new MutationObserver(marcar).observe(sec, { childList: true, subtree: true });
 
