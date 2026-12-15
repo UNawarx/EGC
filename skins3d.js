@@ -22,6 +22,16 @@
     return CHAVES[s] ? s : null;
   };
 
+  /* nome do membro SEM o titulo do card (ex.: <small>Imperador</small>WOLFZZ -> "WOLFZZ").
+     Antes o titulo entrava junto e a chave virava "imperadorwolfzz", que nao existe no banco. */
+  var nomeDe = function (el) {
+    var s = el.querySelector("span:last-child") || el;
+    var c = s.cloneNode(true);
+    var sm = c.querySelectorAll("small");
+    for (var i = 0; i < sm.length; i++) sm[i].parentNode.removeChild(sm[i]);
+    return c.textContent.trim();
+  };
+
   /* mapa de importacao: os loaders do three.js importam "three" pelo nome */
   (function () {
     if (document.querySelector('script[type="importmap"][data-egc-skin]')) return;
@@ -173,7 +183,7 @@
 
   function abrir(el) {
     if (atual && atual.el === el) return;
-    var nome = (el.querySelector("span:last-child") || el).textContent.trim();
+    var nome = nomeDe(el);
     var id = chaveDe(nome);
     if (!id) return;
     fechar();
@@ -194,7 +204,7 @@
     function marcar() {
       sec.querySelectorAll(".m").forEach(function (el) {
         if (el.classList.contains("sk")) return;
-        var n = (el.querySelector("span:last-child") || el).textContent.trim();
+        var n = nomeDe(el);
         if (chaveDe(n)) el.classList.add("sk");
       });
     }
