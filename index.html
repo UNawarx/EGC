@@ -157,6 +157,10 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 .neon-wrap>.card h3{font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1.15;text-shadow:0 0 14px rgba(255,216,74,.55)}
 .neon-wrap>.card p{font-size:clamp(1.05rem,2.4vw,1.4rem);margin:0 auto;max-width:34ch}
 @keyframes neonspin{to{--neon-a:360deg}}
+/* dica do cargo mais alto no perfil */
+#egc-cargo-tip{position:fixed;z-index:99999;pointer-events:none;padding:7px 12px;border-radius:10px;font-size:.85rem;font-weight:600;color:#fff;background:rgba(10,14,24,.96);border:1px solid #ffd84a;box-shadow:0 0 14px rgba(255,216,74,.45);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;white-space:nowrap}
+#egc-cargo-tip.on{opacity:1;transform:none}
+
 @media (prefers-reduced-motion:reduce){.neon-wrap{animation:none}}
 
 .op h3{color:var(--gold)}
@@ -5440,6 +5444,26 @@ evs.forEach(function(ev){document.addEventListener(ev,arm,true)});
 startMus();
 xb.appendChild(bs);xb.appendChild(bb);document.body.appendChild(xb);lab();ss();go();
 new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
+</script>
+<script>
+/* egc-cargo-tip: cargo mais alto ao passar o mouse (ou tocar) no membro */
+(()=>{const CG={};window.__egcCargos=CG;
+const tip=document.createElement("div");tip.id="egc-cargo-tip";document.body.appendChild(tip);
+const key=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"");
+fetch("membros.json?v="+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.membros))return;
+j.membros.forEach(m=>{if(!m.cargo)return;(m.nomes||[]).concat(m.nome?[m.nome]:[]).forEach(x=>{const k=key(x);if(k)CG[k]=m.cargo})})}).catch(()=>{});
+let hide;
+const show=(el)=>{const t=el.querySelector("span:last-child");if(!t)return;
+const nm=(t.lastChild&&t.lastChild.textContent||t.textContent||"").trim();
+const c=CG[key(nm)]||CG[key(nm.replace(/^staff\s+/i,""))];if(!c)return;
+tip.textContent="Cargo: "+c;const r=el.getBoundingClientRect();
+tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left))+"px";tip.style.top=(r.top-tip.offsetHeight-10<8?r.bottom+10:r.top-tip.offsetHeight-10)+"px";
+tip.classList.add("on");clearTimeout(hide);hide=setTimeout(()=>tip.classList.remove("on"),2500)};
+const sel="#membros .m,#mall .m";
+document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest(sel);if(el)show(el)});
+document.addEventListener("mouseout",e=>{if(e.target.closest&&e.target.closest(sel))tip.classList.remove("on")});
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest(sel);if(el)show(el);else tip.classList.remove("on")});
 })();
 </script>
 </body>

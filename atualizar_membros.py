@@ -59,6 +59,21 @@ def api(caminho):
         sys.exit(1)
 
 
+# cargos do servidor: o de maior posição (hierarquia) é o "cargo mais alto"
+CARGOS = {}
+for r in api(f"/guilds/{GUILD}/roles"):
+    CARGOS[r["id"]] = (r.get("position", 0), r.get("name", ""))
+
+def cargo_mais_alto(ids):
+    melhor = None
+    for rid in ids or []:
+        if rid == GUILD:  # @everyone
+            continue
+        c = CARGOS.get(rid)
+        if c and (melhor is None or c[0] > melhor[0]):
+            melhor = c
+    return melhor[1] if melhor else None
+
 membros = []
 depois = "0"
 while True:
@@ -83,7 +98,7 @@ while True:
             if n and n not in nomes:
                 nomes.append(n)
         nome = APELIDOS.get(uid) or escolher_nome(nomes)
-        membros.append({"id": uid, "nome": nome, "nomes": nomes, "foto": foto})
+        membros.append({"id": uid, "nome": nome, "nomes": nomes, "foto": foto, "cargo": cargo_mais_alto(m.get("roles"))})
     depois = lote[-1]["user"]["id"]
     if len(lote) < 1000:
         break
