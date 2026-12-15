@@ -149,6 +149,16 @@ header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:1
 .ok{display:inline-flex;align-items:center;gap:8px;margin-top:6px;color:#5EE08A;font-weight:600}
 .ok::before{content:"";width:10px;height:10px;border-radius:50%;background:#3DD16B}
 .op{border-style:dashed;align-content:center}
+/* alianças: card neon com moldura girando */
+@property --neon-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.neon-wrap{position:relative;grid-column:1/-1;padding:3px;border-radius:26px;background:conic-gradient(from var(--neon-a),transparent 0deg,#ff2bd6 60deg,#27e6ff 120deg,transparent 200deg,#ffd84a 280deg,#ff2bd6 340deg,transparent 360deg);animation:neonspin 4s linear infinite;box-shadow:0 0 18px rgba(39,230,255,.55),0 0 42px rgba(255,43,214,.35)}
+.neon-wrap::before{content:"";position:absolute;inset:-6px;border-radius:30px;background:inherit;filter:blur(14px);opacity:.75;z-index:0;animation:inherit}
+.neon-wrap>.card{position:relative;z-index:1;margin:0;border-style:solid;border-radius:23px;text-align:center;padding:clamp(28px,5vw,52px) clamp(20px,4vw,48px);background:var(--bg,#0b0b14)}
+.neon-wrap>.card h3{font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1.15;text-shadow:0 0 14px rgba(255,216,74,.55)}
+.neon-wrap>.card p{font-size:clamp(1.05rem,2.4vw,1.4rem);margin:0 auto;max-width:34ch}
+@keyframes neonspin{to{--neon-a:360deg}}
+@media (prefers-reduced-motion:reduce){.neon-wrap{animation:none}}
+
 .op h3{color:var(--gold)}
 .av{overflow:hidden}.av img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
 
@@ -610,13 +620,8 @@ requestAnimationFrame(function(){bg.style.setProperty("--sy",Math.min(scrollY,12
 <div class="tw"><table class="wt"><thead><tr><th>#</th><th data-t="th_pl">Jogador</th><th data-t="th_pt">Pontos</th></tr></thead><tbody id="pub-top10"></tbody></table></div></section>
 
 <section class="sec" id="aliancas"><h2 data-t="s_ally">Alianças de clã</h2>
-<p class="lead" data-t="l_ally">Clãs que caminham ao lado da EGC. No momento, temos uma aliança.</p>
 <div class="al">
-<div class="card ac"><div class="pair"><div class="rg">EGC</div><div class="rg">NVD</div></div>
-<div><h3>NVD</h3><span class="ok" data-t="a_status">Aliança ativa</span></div>
-<div class="m"><span class="av">S</span><span><small data-t="a_emp">Imperador</small>Shinjuro</span></div>
-<p data-t="a_txt">No momento, a NVD é a única aliança da EGC.</p></div>
-<div class="card ac op"><h3 data-t="a_open_t">Aberto a novas alianças</h3><p data-t="a_open_p">Quer aliar o seu clã à EGC? Chame a administração no Discord.</p></div>
+<div class="neon-wrap"><div class="card ac op neon"><h3 data-t="a_open_t">Estamos abertos a novas alianças</h3><p data-t="a_open_p">Quer aliar o seu clã à EGC? Chame a administração no Discord.</p></div></div>
 </div>
 </section>
 
@@ -663,7 +668,7 @@ const mt=(n,t,i)=>`<div class="m${t!=null?" top":""}"><span class="av">${pic(n)?
 const W=[{k:"NVE",n:"New Viltrum Empire",c:"#A67CFF",i:IMG.nve,t:"Tudo começou aqui. A New Viltrum Empire nasceu como a primeira ideia do império, o ponto de partida de tudo o que veio depois."},{k:"EGC",n:"Eternal Galactic Coalition",c:"#F04A52",i:IMG.egc,t:"O remake do império e o segundo nome. Foi a fase de maior crescimento, com total ascensão e reconhecimento na página oficial do jogo."},{k:"ISEV",n:"Império Supremo da Era Viltrumita",c:"#F3F3F6",i:IMG.isev,t:"Veio o declínio, mas o império continuou ativo. Nesse período, o servidor do Discord sofreu raids e mesmo assim seguimos em frente."},{k:"NEMS",n:"Nemesis",c:"#F23A41",i:IMG.nems,t:"O império foi dissolvido por completo, por problemas internos com membros, raids e falhas técnicas. Mesmo assim, virou uma comunidade unida, de resenha e companhia."},{k:"EGC 2.0",n:"Eternal Galactic Coalition 2.0",c:"#F04A52",i:IMG.egc2,t:"A EGC voltou, e o império com ela. Hoje tem membros ativos, uma estrutura melhor e mais funcionários na equipe."}];
 
 const S={
-pt:{n_com:"Comunidade",n_panel:"Painel",s_mes:"Membro do mês",s_prem:"Cotas de prêmios",l_prem:"Prêmios e cotas definidos pela administração da EGC.",s_trn:"Treinos",l_trn:"Próximos treinos do clã.",s_top:"Top 10 semanal",l_top:"Os melhores da semana no clã.",cd_d:"dias",cd_h:"horas",cd_m:"min",cd_s:"seg",cd_n:"O ranking reinicia todo sábado às 23:59:59 (horário de Brasília).",th_pl:"Jogador",th_pt:"Pontos",cr_by:"Feito por",cr_dev:"Desenvolvedor",cr_col:"Colaborador",mes_soon:"O membro do mês será anunciado em breve.",mes_crown:"👑 Membro do mês",mes_m:"📅 Mês:",mes_n:"⭐ Nota:",mes_r:"🎯 Motivo:",mes_g:"⚔️ Guerras:",mes_t:"🏋️ Treinos:",logo_lbl:"Logo do clã Eternal Galactic Coalition (EGC)",n_ally:"Alianças",s_ally:"Alianças de clã",l_ally:"Clãs que caminham ao lado da EGC. No momento, temos uma aliança.",a_status:"Aliança ativa",a_emp:"Imperador",a_txt:"No momento, a NVD é a única aliança da EGC.",a_open_t:"Aberto a novas alianças",a_open_p:"Quer aliar o seu clã à EGC? Chame a administração no Discord.",n_match:"Confrontos",s_match:"Confrontos",l_match:"Resultados dos duelos da EGC. O time que avança leva a barra dourada para a frente.",draw:"Empate",n_join:"Entrar",n_rules:"Regras",n_hier:"Hierarquia",n_prog:"Progressão",n_mem:"Membros",n_war:"Guerras",n_names:"Nomes",
+pt:{n_com:"Comunidade",n_panel:"Painel",s_mes:"Membro do mês",s_prem:"Cotas de prêmios",l_prem:"Prêmios e cotas definidos pela administração da EGC.",s_trn:"Treinos",l_trn:"Próximos treinos do clã.",s_top:"Top 10 semanal",l_top:"Os melhores da semana no clã.",cd_d:"dias",cd_h:"horas",cd_m:"min",cd_s:"seg",cd_n:"O ranking reinicia todo sábado às 23:59:59 (horário de Brasília).",th_pl:"Jogador",th_pt:"Pontos",cr_by:"Feito por",cr_dev:"Desenvolvedor",cr_col:"Colaborador",mes_soon:"O membro do mês será anunciado em breve.",mes_crown:"👑 Membro do mês",mes_m:"📅 Mês:",mes_n:"⭐ Nota:",mes_r:"🎯 Motivo:",mes_g:"⚔️ Guerras:",mes_t:"🏋️ Treinos:",logo_lbl:"Logo do clã Eternal Galactic Coalition (EGC)",n_ally:"Alianças",s_ally:"Alianças de clã",l_ally:"Clãs que caminham ao lado da EGC. No momento, temos uma aliança.",a_status:"Aliança ativa",a_emp:"Imperador",a_txt:"No momento, a NVD é a única aliança da EGC.",a_open_t:"Estamos abertos a novas alianças",a_open_p:"Quer aliar o seu clã à EGC? Chame a administração no Discord.",n_match:"Confrontos",s_match:"Confrontos",l_match:"Resultados dos duelos da EGC. O time que avança leva a barra dourada para a frente.",draw:"Empate",n_join:"Entrar",n_rules:"Regras",n_hier:"Hierarquia",n_prog:"Progressão",n_mem:"Membros",n_war:"Guerras",n_names:"Nomes",
 h1:"Império e clã de Roblox",hp:"Somos o EGC, do Project Viltrumites. Conheça nossa história, regras e hierarquia.",btn:"Entrar no Discord",jwarn:"⚠️ ATENÇÃO",jhint:"Para entrar na EGC, primeiro conecte sua conta do Discord e preencha a ficha. Só depois você recebe o convite.",
 s_join:"Como entrar no clã",s_rules:"Regras do clã",s_pun:"Tabela de punições",
 o_pun:"A administração poderá aumentar a punição conforme a gravidade, as provas e a reincidência. Infrações extremamente graves poderão resultar em banimento imediato.",
@@ -676,7 +681,7 @@ th1:"Clã",th2:"Situação",th3:"Desde",o_war:"Guerra declarada pelo Imperador L
 s_names:"Nomes que o clã já teve",l_names:"Toque em um nome da roda para ver a história dele.",go:"Toque em um nome",
 foot:"Eternal Galactic Coalition, clã de Roblox do Project Viltrumites",
 emp:"Imperador",atwar:"Em guerra",wdate:"07/12/2026",of:" de ",logo:"Logo ",lgl:"Idioma: português. Clique para mudar para inglês"},
-en:{n_com:"Community",n_panel:"Panel",s_mes:"Member of the month",s_prem:"Prize quotas",l_prem:"Prizes and quotas set by the EGC administration.",s_trn:"Training sessions",l_trn:"The clan's upcoming training sessions.",s_top:"Weekly Top 10",l_top:"The clan's best players of the week.",cd_d:"days",cd_h:"hours",cd_m:"min",cd_s:"sec",cd_n:"The ranking resets every Saturday at 11:59:59 PM (Brasília time).",th_pl:"Player",th_pt:"Points",cr_by:"Made by",cr_dev:"Developer",cr_col:"Collaborator",mes_soon:"The member of the month will be announced soon.",mes_crown:"👑 Member of the month",mes_m:"📅 Month:",mes_n:"⭐ Rating:",mes_r:"🎯 Reason:",mes_g:"⚔️ Wars:",mes_t:"🏋️ Training sessions:",logo_lbl:"Eternal Galactic Coalition (EGC) clan logo",n_ally:"Alliances",s_ally:"Clan alliances",l_ally:"Clans that walk beside the EGC. Right now, we have one alliance.",a_status:"Alliance active",a_emp:"Emperor",a_txt:"Right now, NVD is the EGC's only alliance.",a_open_t:"Open to new alliances",a_open_p:"Want to ally your clan with the EGC? Reach out to the administration on Discord.",n_match:"Matches",s_match:"Matches",l_match:"EGC's match results. The team that advances carries the gold bar forward.",draw:"Draw",n_join:"Join",n_rules:"Rules",n_hier:"Hierarchy",n_prog:"Progression",n_mem:"Members",n_war:"Wars",n_names:"Names",
+en:{n_com:"Community",n_panel:"Panel",s_mes:"Member of the month",s_prem:"Prize quotas",l_prem:"Prizes and quotas set by the EGC administration.",s_trn:"Training sessions",l_trn:"The clan's upcoming training sessions.",s_top:"Weekly Top 10",l_top:"The clan's best players of the week.",cd_d:"days",cd_h:"hours",cd_m:"min",cd_s:"sec",cd_n:"The ranking resets every Saturday at 11:59:59 PM (Brasília time).",th_pl:"Player",th_pt:"Points",cr_by:"Made by",cr_dev:"Developer",cr_col:"Collaborator",mes_soon:"The member of the month will be announced soon.",mes_crown:"👑 Member of the month",mes_m:"📅 Month:",mes_n:"⭐ Rating:",mes_r:"🎯 Reason:",mes_g:"⚔️ Wars:",mes_t:"🏋️ Training sessions:",logo_lbl:"Eternal Galactic Coalition (EGC) clan logo",n_ally:"Alliances",s_ally:"Clan alliances",l_ally:"Clans that walk beside the EGC. Right now, we have one alliance.",a_status:"Alliance active",a_emp:"Emperor",a_txt:"Right now, NVD is the EGC's only alliance.",a_open_t:"We are open to new alliances",a_open_p:"Want to ally your clan with the EGC? Reach out to the administration on Discord.",n_match:"Matches",s_match:"Matches",l_match:"EGC's match results. The team that advances carries the gold bar forward.",draw:"Draw",n_join:"Join",n_rules:"Rules",n_hier:"Hierarchy",n_prog:"Progression",n_mem:"Members",n_war:"Wars",n_names:"Names",
 h1:"Roblox empire and clan",hp:"We are EGC, from Project Viltrumites. Get to know our history, rules and hierarchy.",btn:"Join the Discord",jwarn:"⚠️ ATTENTION",jhint:"To join the EGC, first connect your Discord account and fill out the form. Only then do you get the invite.",
 s_join:"How to join the clan",s_rules:"Clan rules",s_pun:"Punishment table",
 o_pun:"The administration may increase the punishment based on severity, evidence and repeat offenses. Extremely serious violations may result in an immediate ban.",
@@ -754,7 +759,6 @@ put("#rk",en?K_EN:K,k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`);
 $("#mtop").innerHTML=mt("WOLFZZ",d.emp)+mt("Staff Patrick","","P");
 put("#mall",M,n=>mt(n));
 put("#bk",MT,m=>bracket(m,d,en));
-put("#war",["VD","FC","UI","NOVA","RVX","LVX","NY","TRX"],c=>`<tr><td>${c}</td><td><span class="bd">${d.atwar}</span></td><td>${d.wdate}</td></tr>`);
 window.__addGW();
 window.__addMes&&window.__addMes();
 }
