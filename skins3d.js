@@ -8,27 +8,44 @@
   var OBJ_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js";
   var MTL_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/MTLLoader.js";
 
-  /* nome do membro (so letras/numeros, minusculo) -> ID do Roblox. Para testar. */
+  /* nome do membro como aparece no site (so letras/numeros, minusculo) -> ID do Roblox. */
   var IDS = {
-    kraefpatrick: "9851505860", kraeft: "9851505860", kraef: "9851505860",
-    staffpatrick: "9851505860", patrick: "9851505860",
-    wolf: "1802793033", wolfzz: "1802793033",
-    gds: "5461057596",
-    mz: "11345493207",
-    dn: "3704833238", dn7: "3704833238",
-    aghost: "334492686", aghostzz: "334492686",
-    rbnvy: "2272304441", rorhy: "2272304441",
-    tiapop: "11936240225", tiapopoficial: "11936240225",
-    anonimo: "2980661011", anonimodbz: "2980661011",
-    zzerm: "1695338053"
+    "aghostzz": "334492686",
+    "anonimodbz": "2980661011",
+    "dn7": "3704833238",
+    "gds": "5461057596",
+    "impwolfzzs": "1802793033",
+    "kraeft": "9851505860",
+    "krft": "9851505860",
+    "mz": "11345493207",
+    "patricktm": "9851505860",
+    "rbnvy": "2272304441",
+    "staffpatrick": "9851505860",
+    "tiapopoficial": "11936240225",
+    "wolfzz": "1802793033",
+    "wolfzzs": "1802793033",
+    "yknitgh": "3704833238",
+    "zzerm": "1695338053"
   };
   var key = function (s) {
     return String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   };
   var idDe = function (nome) {
-    var k = key(nome).replace(/^staff/, "");
-    return IDS[key(nome)] || IDS[k] || null;
+    var k = key(nome);
+    if (IDS[k]) return IDS[k];
+    var s = k.replace(/^staff/, "");
+    return IDS[s] || null;
   };
+
+  /* mapa de importacao: os loaders do three.js importam "three" pelo nome */
+  (function () {
+    if (document.querySelector('script[type="importmap"][data-egc-skin]')) return;
+    var im = document.createElement("script");
+    im.type = "importmap";
+    im.setAttribute("data-egc-skin", "1");
+    im.textContent = JSON.stringify({ imports: { "three": THREE_URL } });
+    document.head.appendChild(im);
+  })();
 
   var libs = null, cache = {}, atual = null, closeT = null, openT = null;
 
